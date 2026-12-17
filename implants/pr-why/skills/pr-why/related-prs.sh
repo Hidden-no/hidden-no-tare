@@ -26,7 +26,7 @@ git diff -U0 "$base...HEAD" | awk '
     start = substr(old[1], 2); count = (2 in old) ? old[2] : 1
     if (count > 0) print file "\t" start "\t" count
   }' | while IFS=$'\t' read -r file start count; do
-    git blame -l -s -L "$start,+$count" "$base" -- "$file" | cut -d' ' -f1 | tr -d '^'
+    git blame -w -M -C -l -s -L "$start,+$count" "$base" -- "$file" | cut -d' ' -f1 | tr -d '^'
   done | sort -u | while read -r sha; do
     pr_of "$sha"
   done | sort -u
