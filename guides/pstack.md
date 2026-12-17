@@ -55,4 +55,3 @@ pstack は、サブエージェントと複数モデルのレビューで丁寧�
 - 効果: 作られた bot が、コードを書くときに pstack を使う。入れた直後に `/setup-pstack` も回す
 - 定期の見張りが2つ付いてくる。平日の朝に bot の会話を読み、同じ指示の繰り返しから新しいスキルや routine を提案する。月曜の朝に routine の token の無駄を見て、直し方を報告する。どちらも、言うことがなければ黙っている
 - 作った bot に `/create-verification-skill` を実行させ、`/maintain-verification-skill` を毎日回す routine も設定させる
-- bot の指示に「どの作業でも `/poteto-mode` から始める」と書かない。上の理由で、上限をすぐに使い切る
