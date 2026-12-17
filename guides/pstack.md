@@ -1,53 +1,57 @@
 # pstack の導入
 
-[pstack](https://github.com/cursor/plugins/tree/main/pstack) を使い始めるときに実行するスキル。最終更新: 2026-12-08。
+[pstack](https://github.com/cursor/plugins/tree/main/pstack) は、エージェントにエンジニアの手順を踏ませるスキル集。入口は `/poteto-mode` で、作業に合う手順を選び、ほかのスキルを必要なときに呼ぶ。0.15.51 時点。最終更新: 2026-12-17。
 
 足すのは必要になってから（[ハーネス原則](../principles/harness.md) 1）。最初は `/setup-pstack` と `/create-verification-skill` だけでよい。
 
+## 入れる
+
+- Cursor: `/add-plugin pstack`
+- Claude Code: `/plugin marketplace add cursor/plugins` のあと `/plugin install pstack@cursor-plugins`
+
+Claude Code では名前の頭に `pstack:` が付く（`/pstack:poteto-mode`）。自動更新は切れているので、入れた版のまま固定される。上げるときは `claude plugin update pstack@cursor-plugins`。
+
 ## 最初に1回
 
-### `/setup-pstack`
+| スキル | いつ | 効果 |
+|---|---|---|
+| `/setup-pstack` | 入れた直後に、ユーザー単位で1回 | 役割ごとのモデルと考える深さ（budget）が決まる。新しいチャットから効く |
+| `/create-verification-skill` | プロジェクトごとに1回 | エージェントがアプリを自分で動かし、変更が動くかを確かめられる。`.cursor/skills/verify-<app>/` に作られる |
+| `/create-formal-verification-skill` | 並行処理、リトライ、状態遷移、パーサーがあるとき | テストが届きにくい性質（「同じジョブが同時に2回動かない」など）を、決めた範囲の全部のケースで確かめられる |
 
-- いつ: pstack を入れた直後に、ユーザー単位で1回。Claude Code では `/pstack:setup-pstack`
-- 効果: 実装やレビューなどの役割ごとに、使うモデルが決まる。新しいチャットから効く
+## ふだん
 
-### `/create-verification-skill`
+| スキル | いつ | 効果 |
+|---|---|---|
+| `/poteto-mode` | 丁寧さが要る作業（バグ修正、機能、リファクタリング、調査）の頭に付ける | 作業に合う手順を選び、確かめるところまで進める。小さくて明らかな変更には付けない |
+| `/poteto-help` | どのスキルを使えばいいか迷ったとき | 使うスキルと、送るプロンプトを返す。自分では作業を始めない |
 
-- いつ: プロジェクトごとに1回。`/setup-pstack` の最後にも聞かれる
-- 効果: エージェントがアプリを自分で起動して操作し、変更が動くかを確かめられるようになる。人が手で確かめなくてよくなる
-- スキルは `.cursor/skills/verify-<app>/` に作られる。別の場所に揃えるなら、作るときに伝える
-
-### `/create-formal-verification-skill`
-
-- いつ: 並行処理、リトライ、状態遷移、パーサーのように、テストでは壊れるケースに届きにくいコードがあるとき
-- 効果: 「同じジョブが同時に2回動かない」のような性質を、決めた範囲のすべてのケースで確かめられるようになる
+プロンプトにスキルを並べない（「/architect してから /arena して」）。手順は `/poteto-mode` が決める。伝えるのはゴールと、終わったと言える条件。
 
 ## 定期的に、または必要になったら
 
-### `/maintain-verification-skill`
+| スキル | いつ | 効果 |
+|---|---|---|
+| `/maintain-verification-skill` | 毎日。前回からアプリに変更がなければ飛ばす | アプリが変わっても、検証スキルが古くならない |
+| `/correct` | エージェントが同じ間違いを2回したとき | その間違いを、仕組み、型、lint、テストで起きないようにする。読むのはコミット、取り消し、レビューコメントで、Issue や会話は読まない |
+| `/no-prose` | AGENTS.md やスキルの文章が増えてきたとき | 仕組みにできる文章は仕組みにし、効いていない文章は消す |
+| `/reflect` | 何かを学んだ作業の直後 | その会話の教訓のうち、次に効くものだけが、スキルの改善案になる |
 
-- いつ: 毎日。routine で回す
-- 効果: アプリが変わっても、検証スキルが古くならない
+`/no-prose` は4つの手順に分かれる。重いのは3つ目の比較実験（9〜18回の実行）だけなので、ふだんは手順1と2で止め、比較実験はたまに回す。
 
-### `/correct`
+## token を使いすぎない
 
-- いつ: エージェントが同じ間違いを2回したとき
-- 効果: その間違いを、仕組み、型や lint、テストで起きないようにする。プロンプトで毎回注意しなくてよくなる
+pstack は、サブエージェントと複数モデルのレビューで丁寧さを買う。その分 token を使う。
 
-### `/no-prose`
-
-- いつ: AGENTS.md やスキルの文章が増えてきたとき
-- 効果: 仕組みにできる文章は仕組みにし、効いていない文章は消す。エージェントが読む文章が減る
-
-### `/reflect`
-
-- いつ: 何かを学んだ作業の直後
-- 効果: その会話の教訓のうち、次の作業に効くものだけが、スキルの改善案になる
+- `/arena`、`/swarm`、`/interrogate` は、いくつものモデルやワーカーを並べる。頼んだときだけ使う
+- `/poteto-mode` のサブエージェントは、起動のたびに長い指示を読み直す。毎回の入口にすると、1週間の上限をすぐに使い切る
+- 足りなくなったら `/setup-pstack` をやり直し、budget を下げるか、コードを書く役割に安いモデルを選ぶ
 
 ## Grok Bot で使うなら
 
 ### [Dr Eggbot](https://x.ai/bot/93gOz3op1UQdBdbekQFLK)
 
 - いつ: Grok Bot で pstack を使い始めるとき。自分の bot 一覧に加え、エンジニア役の bot を作ってもらう
-- 効果: 作られた bot は、コードを書くとき自動で pstack を使う。毎回 `/poteto-mode` と打たなくてよくなる
+- 効果: 作られた bot が、コードを書くときに pstack を使う
 - 作った bot に `/create-verification-skill` を実行させ、`/maintain-verification-skill` を毎日回す routine も設定させる
+- bot の指示に「どの作業でも `/poteto-mode` から始める」と書かない。上の理由で、上限をすぐに使い切る
