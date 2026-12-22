@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+cd "$(git rev-parse --show-toplevel)"
 base=$(git merge-base "${1:-origin/main}" HEAD)
 mainline=$(git rev-list --first-parent "$base")
 

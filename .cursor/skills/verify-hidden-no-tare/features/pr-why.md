@@ -7,6 +7,7 @@
 - `install-skill` は、README の `npx skills add` で `pr-why` を入れ、`AGENTS.md` に1行を貼る。
 - `add-only` は、行を足しただけのブランチで、スクリプトの出力が空である。
 - `rewrite-old` は、2020年の行を書き換えたブランチで、その行を入れたマージを出す。
+- `subdir` は、リポジトリの下のフォルダから実行しても、`rewrite-old` と同じマージを出す。
 - `base-ahead` は、ブランチを切ったあとに `main` が先に進んでも、`rewrite-old` と同じマージを出す。
 
 ## How to get to it (user POV)
@@ -30,8 +31,9 @@ Preconditions:
 - **1行を貼る。** `plugins/pr-why/pr-why.md` を、サンプルの `AGENTS.md` にコピーする。2つのファイルは一致する。
 - **足し算では何も出ない。** `add-only` をチェックアウトし、`.agents/skills/pr-why/related-prs.sh origin/main` を実行する。終了コードは 0 である。標準出力も標準エラーも空である。
 - **古い行の書き換えは PR を出す。** `rewrite` をチェックアウトし、同じスクリプトを実行する。終了コードは 0 である。標準出力に `Merge pull request #7 from example/old-decision` がある。`git log -1 --format=%cI old-decision` は `2020-01-15` で始まる。
+- **下のフォルダからでも同じ PR を出す。** `rewrite` のまま、`sub` フォルダの中から同じスクリプトを実行する。終了コードは 0 で、標準出力は書き換えのときと同じである。
 - **main が先に進んでも同じ PR を出す。** `main` で `decision.txt` の先頭に3行を足し、`docs: add lines above (#8)` でコミットして、`refs/remotes/origin/main` を合わせる。`rewrite` に戻って同じスクリプトを実行する。終了コードは 0 で、標準出力は書き換えのときと同じである。
-- **Proof.** 導入、足し算、書き換え、先に進んだ main、古いコミットの日付の command、stdout、stderr、exit を残す。空の出力は、失敗ではなく、足し算の証明である。
+- **Proof.** 導入、足し算、書き換え、下のフォルダ、先に進んだ main、古いコミットの日付の command、stdout、stderr、exit を残す。空の出力は、失敗ではなく、足し算の証明である。
 
 ## Gotchas
 
