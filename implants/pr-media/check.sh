@@ -42,9 +42,14 @@ if "$skill/publish.sh" x "$work/none.png" 2>/dev/null; then ng '無いファイ�
 same '失敗したら push しない' "$(git ls-remote origin refs/heads/feature)" ''
 
 mkdir sub
-url=$(cd sub && "$skill/publish.sh" '保存' "$work/flow.gif=保存するまで" "$work/after.png" 2>"$work/push.log") || { cat "$work/push.log" >&2; ng 'publish.sh が失敗した'; }
+body=$(cd sub && "$skill/publish.sh" '保存' "$work/flow.gif=保存するまで" "$work/after.png" 2>"$work/push.log") || { cat "$work/push.log" >&2; ng 'publish.sh が失敗した'; }
 sha=$(git rev-parse HEAD^)
-same 'リンクは画像のあるコミットを指す' "$url" "https://github.com/example/app/blob/$sha/.github/pr-media/README.md"
+base=https://github.com/example/app
+same '本文に貼る行は画像のあるコミットを指す' "$body" "![保存するまで]($base/raw/$sha/.github/pr-media/01.gif)
+
+![]($base/raw/$sha/.github/pr-media/02.png)
+
+[保存]($base/blob/$sha/.github/pr-media/README.md)"
 same 'push した' "$(git ls-remote origin refs/heads/feature | cut -f1)" "$(git rev-parse HEAD)"
 same '最後の中身は載せる前と同じ' "$(git rev-parse 'HEAD^{tree}')" "$tree"
 same '作業中の変更はそのまま' "$(git status --porcelain)" "$before"

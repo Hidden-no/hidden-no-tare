@@ -1,11 +1,11 @@
 # pr-media
 
-`npx skills add` で `pr-media` を入れると、サンプルにスキルが置かれる。`publish.sh` は、画像を足すコミットと消すコミットを push し、画像のあるコミットへのリンクを出す。撮影は利用側の道具でするので、録画の手順は文章だけを配る。
+`npx skills add` で `pr-media` を入れると、サンプルにスキルが置かれる。`publish.sh` は、画像を足すコミットと消すコミットを push し、本文に貼る画像の行と、リンクの行を出す。撮影は利用側の道具でするので、録画の手順は文章だけを配る。
 
 ## Sub-features
 
 - `install-skill` は、README の `npx skills add` で `pr-media` を入れる。
-- `publish` は、作業中の変更に触らずに画像を載せ、リンクを出す。
+- `publish` は、作業中の変更に触らずに画像を載せ、本文に貼る行を出す。
 - `refuse` は、main、無いファイル、既にある `.github/pr-media` のとき、push せずに失敗する。
 
 ## How to get to it (user POV)
@@ -26,5 +26,6 @@ Preconditions:
 
 ## Gotchas
 
+- `gh` の `--attach` で動画を貼る道は、この検証では動かない。本物の PR と `gh` のログインが要る。
 - `check.sh` の push 先は、使い捨ての bare リポジトリである。GitHub の画面での表示は証明しない。
 - `create-recorder.md` と `cursor.js` は、この検証では動かない。変えたら、画面のあるサンプルで録画し、GIF のコマを目で見る。

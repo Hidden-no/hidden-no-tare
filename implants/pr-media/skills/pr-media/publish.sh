@@ -34,6 +34,7 @@ put() {
 
 printf '# %s\n' "$title" >"$work/README.md"
 n=0
+shots=()
 for arg in "$@"; do
   file=$arg
   caption=
@@ -45,13 +46,15 @@ for arg in "$@"; do
   ext=$(printf '%s' "${file##*.}" | tr '[:upper:]' '[:lower:]')
   case "$ext" in
     png | jpg | jpeg | gif | webp) ;;
-    *) die "md の中で表示できない形式: $file（png、jpg、gif、webp にする）" ;;
+    *) die "md の中で表示できない形式: $file（png、jpg、gif、webp にする。動画は GIF にする）" ;;
   esac
   n=$((n + 1))
   name=$(printf '%02d.%s' "$n" "$ext")
   put "$file" "$name"
   [ -z "$caption" ] || printf '\n## %s\n' "$caption" >>"$work/README.md"
-  printf '\n![%s](%s)\n' "$(printf '%s' "$caption" | tr -d '[]')" "$name" >>"$work/README.md"
+  alt=$(printf '%s' "$caption" | tr -d '[]')
+  printf '\n![%s](%s)\n' "$alt" "$name" >>"$work/README.md"
+  shots+=("$alt" "$name")
 done
 put "$work/README.md" README.md
 
@@ -61,4 +64,5 @@ unset GIT_INDEX_FILE
 
 git push origin "$removed:refs/heads/$branch" >&2
 git update-ref "refs/heads/$branch" "$removed" "$head"
-printf 'https://github.com/%s/blob/%s/%s/README.md\n' "$slug" "$added" "$dir"
+printf '![%s](https://github.com/'"$slug/raw/$added/$dir"'/%s)\n\n' "${shots[@]}"
+printf '[%s](https://github.com/%s/blob/%s/%s/README.md)\n' "$(printf '%s' "$title" | tr -d '[]')" "$slug" "$added" "$dir"
