@@ -332,18 +332,15 @@ else
 fi
 
 pushd "$SAMPLE/pr-media" >/dev/null
-printf '{ "name": "pr-media", "private": true }\n' >package.json
 if [ "$SOURCE" = readme ]; then
   record pr-media-skills npx --yes skills add "$SKILL_SOURCE" --skill pr-media -a cursor -y
 else
   record pr-media-skills npx --yes skills add "$ROOT" --skill pr-media -a cursor -y
 fi
-record pr-media-playwright pnpm add -D playwright
-record pr-media-check env NODE_PATH="$PWD/node_modules" "$ROOT/implants/pr-media/check.sh" .agents/skills/pr-media
+record pr-media-check "$ROOT/implants/pr-media/check.sh" .agents/skills/pr-media
 popd >/dev/null
 
 require_exit pr-media-skills 0
-require_exit pr-media-playwright 0
 require_exit pr-media-check 0
 
 implant_result() {

@@ -4,16 +4,14 @@ set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 skill=$(cd "${1:-$here/skills/pr-media}" && pwd)
 work=$(mktemp -d)
-trap '[ -n "${KEEP:-}" ] || rm -rf "$work"' EXIT
+trap 'rm -rf "$work"' EXIT
 
 ok() { printf 'ok %s\n' "$1"; }
 ng() { printf 'ng %s\n' "$1" >&2; exit 1; }
 same() { [ "$2" = "$3" ] || ng "$1: $2 / $3"; ok "$1"; }
 
-node "$here/fixtures/record.cjs" "$skill" "$work"
-frames=$(ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of csv=p=0 "$work/flow.gif")
-[ "$frames" -gt 20 ] || ng "GIF のコマが少ない: $frames"
-ok "操作を GIF にした（$frames コマ）"
+printf 'gif' >"$work/flow.gif"
+printf 'png' >"$work/after.png"
 
 export GIT_CONFIG_GLOBAL=$work/gitconfig GIT_CONFIG_NOSYSTEM=1
 git config --global user.name verify
@@ -57,4 +55,3 @@ git show "$sha:.github/pr-media/README.md"
 git checkout -qf -b kept "$sha"
 if "$skill/publish.sh" x "$work/after.png" 2>/dev/null; then ng '既にある pr-media を上書きした'; fi
 ok '既にある pr-media は上書きしない'
-[ -z "${KEEP:-}" ] || printf 'work %s\n' "$work"

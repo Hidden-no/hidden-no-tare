@@ -53,7 +53,7 @@ pnpm の git 依存は、コミットされたツリーを入れる。未コミ�
 
 終了コード 0 のときだけ、その環境で drive してよい。次が揃っていることを見る。
 
-- `git`、`node`、`pnpm`、`npx`、`swift`、`swiftlint`、`realpath`、`ffmpeg`、`ffprobe` が PATH にある
+- `git`、`node`、`pnpm`、`npx`、`swift`、`swiftlint`、`realpath`が PATH にある
 - `swift --version` と `swiftlint version` が返る
 - 上の4 implant の README と、導入に使うファイルがある
 
@@ -100,7 +100,7 @@ ESLint 10 を並べたときの peer 警告は記録する。警告の有無で�
 
 `summary.txt` に `PASS` と `FAIL` を足し、最後に implant ごとの `pass` または `fail` と、`result: pass` または `result: fail` を書く。`source.txt` に、導入元が `readme` か `checkout` かと、HEAD を書く。
 
-モックは使わない。pnpm、ESLint、SwiftLint、`npx skills`、`git blame`、Playwright、`ffmpeg` を、サンプルの中で本当に動かす。
+モックは使わない。pnpm、ESLint、SwiftLint、`npx skills`、`git blame` を、サンプルの中で本当に動かす。
 
 ## Cleanup
 

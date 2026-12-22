@@ -1,6 +1,6 @@
 ---
 name: pr-media
-description: 画面の見た目か操作が変わる PR に、変更後の画面を載せるときに使う。画像やカーソル付きの操作の GIF を用意し、PR の本文に置くリンクを作る。
+description: 画面の見た目か操作が変わる PR に、変更後の画面を載せるときに使う。そのリポジトリの道具で画像とカーソル付きの操作の GIF を撮り、PR の本文に置くリンクを作る。
 ---
 
 # PR に画面を載せる
@@ -9,26 +9,15 @@ description: 画面の見た目か操作が変わる PR に、変更後の画面
 
 写すのは、テスト用のデータの画面だけにする。載せた画像は git の履歴に残り、公開リポジトリでは誰でも開ける。本番のデータ、個人情報、秘密の値が写ったものは載せない。
 
-## 操作を録画する
+## 1. 撮る
 
-このフォルダの `record.cjs` に Playwright の `page` を渡す。カーソルの動き、クリックした場所の赤い丸、`press` で押したキーが写る。`page.screencast` のある Playwright（1.63 で確認）と `ffmpeg` が要る。
+アプリの起動、操作、撮影は、そのリポジトリにある道具でする。検証スキル（`verify-<app>` など）、E2E テスト、シミュレーターの順に探す。このスキルのために、新しい道具をプロジェクトの依存に足さない。
 
-```js
-const { recorder } = require('<このスキルのフォルダ>/record.cjs');
+操作を録画する手段がまだ無ければ、[`references/create-recorder.md`](references/create-recorder.md) に従って、そのリポジトリの中に1つ作る。次からはそれを使う。
 
-const rec = recorder(page, '/tmp/flow.gif');
-await rec.start();
-await page.getByRole('button', { name: '保存' }).click();
-await rec.stop();
-await rec.finish();
-```
+載せる前に、画像と、GIF から抜いたコマを自分で見る。変えた画面と、操作した場所が写っていることを確かめる。
 
-- `start()` と `stop()` を繰り返すと、離れた場面が1本につながる。ログインや準備の操作は外に出す。
-- カーソルが動くのは、`page.getByRole(…)` などのロケーターで操作したとき。`page.mouse`、`page.keyboard`、`page.click(…)` では動かない。
-- 静止画は、録画していないときに `page.screenshot` で撮る。
-- 載せる前に GIF のコマを見て、操作が写っていることを確かめる。
-
-## 載せる
+## 2. 載せる
 
 変更をコミットしたあと、PR のブランチで、このフォルダの `publish.sh` を実行する。
 
