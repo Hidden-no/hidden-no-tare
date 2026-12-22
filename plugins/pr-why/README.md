@@ -7,10 +7,10 @@ PR を出すエージェントに、以前の判断を変えるときは、そ�
 スキルとして入れる。
 
 ```sh
-npx skills add <user>/hidden-no-tare --skill pr-why
+npx skills add RyoyaFukasawa/hidden-no-tare --skill pr-why
 ```
 
-`<user>` は、[コメントを禁止する plugin の導入](../no-comments/README.md#導入) にあるユーザーと同じである。全プロジェクトで使うなら `-g` を付ける。原本を直したあとは、`npx skills update` で届く。
+全プロジェクトで使うなら `-g` を付ける。原本を直したあとは、`npx skills update` で届く。
 
 [`pr-why.md`](pr-why.md) の1行を、利用側の `AGENTS.md` に貼る。理由は PR の本文から読むので、`gh` が要る。
 

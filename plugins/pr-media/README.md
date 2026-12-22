@@ -7,10 +7,10 @@
 スキルとして入れる。
 
 ```sh
-npx skills add <user>/hidden-no-tare --skill create-pr-media-skill --skill maintain-pr-media-skill
+npx skills add RyoyaFukasawa/hidden-no-tare --skill create-pr-media-skill --skill maintain-pr-media-skill
 ```
 
-`<user>` は、[コメントを禁止する plugin の導入](../no-comments/README.md#導入) にあるユーザーと同じである。全プロジェクトで使うなら `-g` を付ける。原本を直したあとは、`npx skills update` で届く。
+全プロジェクトで使うなら `-g` を付ける。原本を直したあとは、`npx skills update` で届く。
 
 リポジトリは github.com にあり、`origin` がそれを指していること。
 
