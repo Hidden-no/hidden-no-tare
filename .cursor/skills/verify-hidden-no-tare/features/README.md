@@ -6,7 +6,7 @@
 
 - リポジトリのルートで `scripts/doctor.sh` を実行し、終了コード 0 である。
 - サンプルは空のディレクトリから作る。パスは `/tmp/verify-hidden-no-tare-$RUN_ID` の下である。hidden-no-tare の作業ツリーには作らない。
-- 導入元は、`implants/no-comments`、`implants/no-comments-swift`、`implants/pr-why`、`implants/pr-media` が `origin/main` と一致するときは README の公開コマンド、一致しないときはチェックアウトである。
+- 導入元は、`implants/no-comments`、`implants/no-comments-swift`、`implants/pr-why`、`implants/pr-media`、`implants/pr-format` が `origin/main` と一致するときは README の公開コマンド、一致しないときはチェックアウトである。
 - `swiftlint` は PATH にあり、SourceKit を使うバイナリである。`swift` も PATH にある。
 - この実行が起動していないサンプルは drive しない。
 
@@ -40,3 +40,4 @@
 - [no-comments-swift](./no-comments-swift.md) は、SwiftLint の `parent_config` と、同じ拒否と通過である。
 - [pr-why](./pr-why.md) は、スキルの導入と、`related-prs.sh` が足し算では何も出さず、消した行の PR は出すことである。
 - [pr-media](./pr-media.md) は、2つのスキルの導入と、画像を載せて本文に貼る行を出すことである。
+- [pr-format](./pr-format.md) は、スキルの導入と、形の違うコミット、タイトル、本文を落とすことである。

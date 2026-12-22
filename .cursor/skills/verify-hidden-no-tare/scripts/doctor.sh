@@ -64,6 +64,11 @@ need_file implants/pr-media/skills/create-pr-media-skill/publish.sh
 need_file implants/pr-media/skills/create-pr-media-skill/paste.md
 need_file implants/pr-media/skills/create-pr-media-skill/cursor.js
 need_file implants/pr-media/skills/maintain-pr-media-skill/SKILL.md
+need_file implants/pr-format/README.md
+need_file implants/pr-format/pr-format.md
+need_file implants/pr-format/check.sh
+need_file implants/pr-format/skills/pr-format/SKILL.md
+need_file implants/pr-format/skills/pr-format/check-format.sh
 
 printf 'root %s\n' "$ROOT"
 exit "$fail"

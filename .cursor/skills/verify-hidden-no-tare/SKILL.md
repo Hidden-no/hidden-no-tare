@@ -1,18 +1,19 @@
 ---
 name: verify-hidden-no-tare
-description: hidden-no-tare の implant（no-comments、no-comments-swift、pr-why、pr-media）を、使い捨てのサンプルへ各 README の手順で入れ、シェルから lint とスクリプトの効き目を確かめる。UI は無い。implant を変えたあとに使う。
+description: hidden-no-tare の implant（no-comments、no-comments-swift、pr-why、pr-media、pr-format）を、使い捨てのサンプルへ各 README の手順で入れ、シェルから lint とスクリプトの効き目を確かめる。UI は無い。implant を変えたあとに使う。
 ---
 
 # hidden-no-tare を検証する
 
 このリポジトリの表面は、プロジェクトへ埋め込んで使う implant である。サーバは無い。検証は、空のディレクトリへ README の手順で入れ、コメントの lint と、スキルのスクリプトを実行し、終了コードと出力を残す。
 
-対象は次の4つだけである。
+対象は次の5つだけである。
 
 - `implants/no-comments`
 - `implants/no-comments-swift`
 - `implants/pr-why`
 - `implants/pr-media`
+- `implants/pr-format`
 
 マップは `features/` にある。1 implant が 1 ファイルである。
 
@@ -34,12 +35,13 @@ description: hidden-no-tare の implant（no-comments、no-comments-swift、pr-w
 
 `verify.sh` はサンプルを `/tmp/verify-hidden-no-tare-$RUN_ID` に作る。`RUN_ID` の既定は UTC の時刻と PID である。同じ検証を重ねてもディレクトリは共有しない。hidden-no-tare の作業ツリーには入れない。
 
-`origin/main` と `implants/no-comments`、`implants/no-comments-swift`、`implants/pr-why`、`implants/pr-media` の差分が空なら、導入元は README の公開コマンドである。差分があるときは、その公開コマンドは main を入れてしまい、このチェックアウトを証明しない。そのときは導入元だけをチェックアウトに替える。形は README のままである。
+`origin/main` と `implants/no-comments`、`implants/no-comments-swift`、`implants/pr-why`、`implants/pr-media`、`implants/pr-format` の差分が空なら、導入元は README の公開コマンドである。差分があるときは、その公開コマンドは main を入れてしまい、このチェックアウトを証明しない。そのときは導入元だけをチェックアウトに替える。形は README のままである。
 
 - no-comments: `pnpm add -D "git+file://$ROOT#path:/implants/no-comments"`
 - no-comments-swift: `parent_config` を、サンプルから `implants/no-comments-swift/.swiftlint.yml` への相対パスにする。リモート URL は走らせない
 - pr-why: `npx --yes skills add "$ROOT" --skill pr-why -a cursor -y`
 - pr-media: `npx --yes skills add "$ROOT" --skill create-pr-media-skill --skill maintain-pr-media-skill -a cursor -y`
+- pr-format: `npx --yes skills add "$ROOT" --skill pr-format -a cursor -y`
 
 pnpm の git 依存は、コミットされたツリーを入れる。未コミットの編集は入らない。差分があるのに未コミットなら、先にその implant をコミットしてから検証する。
 
@@ -55,13 +57,13 @@ pnpm の git 依存は、コミットされたツリーを入れる。未コミ�
 
 - `git`、`node`、`pnpm`、`npx`、`swift`、`swiftlint`、`realpath`が PATH にある
 - `swift --version` と `swiftlint version` が返る
-- 上の4 implant の README と、導入に使うファイルがある
+- 上の5 implant の README と、導入に使うファイルがある
 
 `swiftlint` は SourceKit を使うバイナリである。`swiftlint-static` は `match_kinds` を飛ばすか、落ちる。Linux では `swift` が同じ PATH から見え、ツールチェインの `libsourcekitdInProc.so` を読めること。doctor が失敗したら、直し方を implant の中に書かず、足りないコマンドを報告して止まる。
 
 ## Drive
 
-`scripts/verify.sh` が、マップの4機能をすべて drive する。1機能だけ見るときは、対応する `features/*.md` のコマンドを、空のサンプルでそのまま実行する。
+`scripts/verify.sh` が、マップの5機能をすべて drive する。1機能だけ見るときは、対応する `features/*.md` のコマンドを、空のサンプルでそのまま実行する。
 
 どの機能も、次を両方残す。
 
@@ -79,7 +81,7 @@ pnpm の git 依存は、コミットされたツリーを入れる。未コミ�
 - コメントのあるファイルは、終了コードが 0 以外で、この文が出る
 - コメントの無いファイルは、終了コード 0 で、この文が出ない
 - pr-why は、足しただけの差分では何も出さず、消した行または書き換えた行については、その行を入れたコミットを出す。日付が古くても出す
-- pr-media は、入れたスキルに対する `check.sh` が終了コード 0 である
+- pr-media と pr-format は、入れたスキルに対する `check.sh` が終了コード 0 である
 
 ESLint 10 を並べたときの peer 警告は記録する。警告の有無では失敗にしない。lint の終了コードとエラー文で判定する。警告を消すために implant は変えない。
 
