@@ -1,20 +1,9 @@
 {
-  "name": "eslint-plugin-no-comments",
-  "version": "0.0.0",
-  "description": "ソースコードのコメントを禁止する ESLint ルール",
+  "name": "no-comments-test",
+  "private": true,
   "type": "module",
-  "exports": {
-    ".": "./index.js"
-  },
-  "files": [
-    "index.js",
-    "no-comments.js"
-  ],
   "scripts": {
     "test": "node --test no-comments.test.js"
-  },
-  "peerDependencies": {
-    "eslint": "^9.0.0 || ^10.0.0"
   },
   "devDependencies": {
     "@eslint/css": "^2.0.1",

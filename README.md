@@ -24,9 +24,7 @@
 プロジェクトに埋め込んで使う部品。
 
 - [コメントを禁止する](plugins/no-comments/README.md)  
-  JavaScript・TypeScript・CSS・HTML のコメントを ESLint で落とし、回避策を言い訳のコメントで残せないようにする。
-- [コメントを禁止する（Swift）](plugins/no-comments-swift/README.md)  
-  Swift のコメントを、SwiftLint で同じように落とす。
+  コメントを lint で落とし、回避策を言い訳のコメントで残せないようにする。リポジトリの言語と linter に合わせた lint を作り、手入れする。
 - [PR の Why](plugins/pr-why/README.md)  
   以前の判断を変える PR を `git blame` で見つけ、変える理由を `## Why` に書かせる。
 - [PR に画面を載せる](plugins/pr-media/README.md)  

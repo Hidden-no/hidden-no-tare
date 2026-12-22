@@ -1,15 +1,14 @@
 #!/bin/sh
 set -eu
 
-cd "$(dirname "$0")"
-
 if ! command -v swiftlint >/dev/null 2>&1; then
   echo "swiftlint が PATH に無い" >&2
   exit 1
 fi
 
 message="コメントは禁止です。回避策を説明したくなったら、まず症状を再現して根本原因を直してください。"
-root=$(pwd)
+root=$(cd "$(dirname "$0")" && pwd)
+skill=$(cd "${1:-$root/skills/create-no-comments-lint}" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -45,28 +44,16 @@ expect_allowed() {
   fi
 }
 
-expect_forbidden "$root/.swiftlint.yml"
-expect_allowed "$root/.swiftlint.yml"
+expect_forbidden "$skill/swiftlint.yml"
+expect_allowed "$skill/swiftlint.yml"
 
-cat > "$tmp/child.yml" << EOF
-parent_config: $root/.swiftlint.yml
-EOF
+{
+  echo "only_rules:"
+  echo "  - custom_rules"
+  cat "$skill/swiftlint.yml"
+} > "$tmp/only.yml"
 
-expect_forbidden "$tmp/child.yml"
-expect_allowed "$tmp/child.yml"
-
-if [ "${1:-}" != "" ]; then
-  mkdir -p "$tmp/remote"
-  cat > "$tmp/remote/.swiftlint.yml" << EOF
-parent_config: $1
-remote_timeout: 10
-remote_timeout_if_cached: 10
-EOF
-  (
-    cd "$tmp/remote"
-    expect_forbidden "$tmp/remote/.swiftlint.yml"
-    expect_allowed "$tmp/remote/.swiftlint.yml"
-  )
-fi
+expect_forbidden "$tmp/only.yml"
+expect_allowed "$tmp/only.yml"
 
 echo "通った"

@@ -11,8 +11,6 @@ RUN_ID=${RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)-$$}
 EVIDENCE=${EVIDENCE:-$ROOT/.cursor/skills/verify-hidden-no-tare/evidence/$RUN_ID}
 SAMPLE=${SAMPLE:-/tmp/verify-hidden-no-tare-$RUN_ID}
 MESSAGE='コメントは禁止です。回避策を説明したくなったら、まず症状を再現して根本原因を直してください。'
-GITHUB_SPEC='github:RyoyaFukasawa/hidden-no-tare#path:/plugins/no-comments'
-REMOTE_CONFIG='https://raw.githubusercontent.com/RyoyaFukasawa/hidden-no-tare/main/plugins/no-comments-swift/.swiftlint.yml'
 SKILL_SOURCE='RyoyaFukasawa/hidden-no-tare'
 
 fail=0
@@ -117,11 +115,12 @@ write_js_package() {
 EOF
   cp package.json "$EVIDENCE/$name-package.json"
   cat >eslint.config.mjs <<'EOF'
-import noComments from "eslint-plugin-no-comments";
+import noComments from "./tools/eslint/no-comments.mjs";
 
 export default [noComments.configs.recommended];
 EOF
-  mkdir -p src
+  mkdir -p src tools/eslint
+  cp "$LINT_SKILL/no-comments.mjs" tools/eslint/no-comments.mjs
   cat >src/commented.js <<'EOF'
 // 残った
 const value = 1;
@@ -177,7 +176,7 @@ if [ "$(exit_of doctor)" != 0 ]; then
   exit 1
 fi
 
-if git -C "$ROOT" diff --quiet origin/main -- plugins/no-comments plugins/no-comments-swift plugins/pr-why plugins/pr-media plugins/pr-format; then
+if git -C "$ROOT" diff --quiet origin/main -- plugins/no-comments plugins/pr-why plugins/pr-media plugins/pr-format; then
   SOURCE=readme
 else
   SOURCE=checkout
@@ -185,99 +184,58 @@ fi
 {
   printf 'source=%s\n' "$SOURCE"
   printf 'head=%s\n' "$(git -C "$ROOT" rev-parse HEAD)"
-  git -C "$ROOT" diff --stat origin/main -- plugins/no-comments plugins/no-comments-swift plugins/pr-why plugins/pr-media plugins/pr-format || true
+  git -C "$ROOT" diff --stat origin/main -- plugins/no-comments plugins/pr-why plugins/pr-media plugins/pr-format || true
 } >"$EVIDENCE/source.txt"
 note "source $SOURCE"
 
-mkdir -p "$SAMPLE/no-comments" "$SAMPLE/no-comments-eslint10" "$SAMPLE/swift-local" "$SAMPLE/swift-remote" "$SAMPLE/pr-why" "$SAMPLE/pr-media" "$SAMPLE/pr-format"
+mkdir -p "$SAMPLE/no-comments-skills" "$SAMPLE/no-comments-eslint9" "$SAMPLE/no-comments-eslint10" "$SAMPLE/swift" "$SAMPLE/pr-why" "$SAMPLE/pr-media" "$SAMPLE/pr-format"
 
-pushd "$SAMPLE/no-comments" >/dev/null
-write_js_package no-comments
+pushd "$SAMPLE/no-comments-skills" >/dev/null
 if [ "$SOURCE" = readme ]; then
-  record no-comments-add pnpm add -D "$GITHUB_SPEC"
+  record no-comments-skills npx --yes skills add "$SKILL_SOURCE" --skill create-no-comments-lint --skill maintain-no-comments-lint -a cursor -y
 else
-  record no-comments-add pnpm add -D "git+file://${ROOT}#path:/plugins/no-comments"
+  record no-comments-skills npx --yes skills add "$ROOT" --skill create-no-comments-lint --skill maintain-no-comments-lint -a cursor -y
 fi
-record no-comments-list pnpm list --depth 1
-record no-comments-forbidden pnpm exec eslint src/commented.js
-record no-comments-disabled pnpm exec eslint src/disabled.js
-record no-comments-clean pnpm exec eslint src/clean.js
-record no-comments-fixed pnpm exec eslint --fix src/fixed.js
-cp src/fixed.js "$EVIDENCE/no-comments-fixed.js"
 popd >/dev/null
-require_exit no-comments-add 0
-require_forbidden no-comments-forbidden
-require_forbidden no-comments-disabled
-require_clean no-comments-clean
-require_fixed no-comments-fixed
-
-pushd "$SAMPLE/no-comments-eslint10" >/dev/null
-write_js_package no-comments-eslint10
-if [ "$SOURCE" = readme ]; then
-  record no-comments-eslint10-add pnpm add -D "$GITHUB_SPEC" eslint@10
+LINT_SKILL=$SAMPLE/no-comments-skills/.agents/skills/create-no-comments-lint
+require_exit no-comments-skills 0
+if [ -f "$SAMPLE/no-comments-skills/.agents/skills/maintain-no-comments-lint/SKILL.md" ]; then
+  mark_pass "no-comments maintain installed"
 else
-  record no-comments-eslint10-add pnpm add -D "git+file://${ROOT}#path:/plugins/no-comments" eslint@10
-fi
-record no-comments-eslint10-list pnpm list --depth 1
-record no-comments-eslint10-forbidden pnpm exec eslint src/commented.js
-record no-comments-eslint10-disabled pnpm exec eslint src/disabled.js
-record no-comments-eslint10-clean pnpm exec eslint src/clean.js
-record no-comments-eslint10-fixed pnpm exec eslint --fix src/fixed.js
-cp src/fixed.js "$EVIDENCE/no-comments-eslint10-fixed.js"
-popd >/dev/null
-require_exit no-comments-eslint10-add 0
-require_forbidden no-comments-eslint10-forbidden
-require_forbidden no-comments-eslint10-disabled
-require_clean no-comments-eslint10-clean
-require_fixed no-comments-eslint10-fixed
-if cat "$EVIDENCE/no-comments-eslint10-add.stdout" "$EVIDENCE/no-comments-eslint10-add.stderr" | grep -F -q 'unmet peer eslint@^9.0.0'; then
-  note "NOTE no-comments eslint10 unmet peer recorded"
-else
-  note "NOTE no-comments eslint10 peer warning absent"
+  mark_fail "no-comments maintain installed"
 fi
 
-pushd "$SAMPLE/swift-local" >/dev/null
-write_swift_sources
-rel=$(realpath --relative-to "$SAMPLE/swift-local" "$ROOT/plugins/no-comments-swift/.swiftlint.yml")
-printf 'parent_config: %s\n' "$rel" >.swiftlint.yml
-cp .swiftlint.yml "$EVIDENCE/swift-local.swiftlint.yml"
-cp Forbidden.swift "$EVIDENCE/swift-local-Forbidden.swift"
-cp Clean.swift "$EVIDENCE/swift-local-Clean.swift"
-record swift-local-forbidden swiftlint lint --config .swiftlint.yml Forbidden.swift --no-cache
-record swift-local-clean swiftlint lint --config .swiftlint.yml Clean.swift --no-cache
-popd >/dev/null
-require_forbidden swift-local-forbidden
-require_clean swift-local-clean
-
-if [ "$SOURCE" = readme ]; then
-  pushd "$SAMPLE/swift-remote" >/dev/null
-  write_swift_sources
-  cat >.swiftlint.yml <<EOF
-parent_config: $REMOTE_CONFIG
-remote_timeout: 10
-remote_timeout_if_cached: 10
-EOF
-  cp .swiftlint.yml "$EVIDENCE/swift-remote.swiftlint.yml"
-  record swift-remote-forbidden swiftlint lint --config .swiftlint.yml Forbidden.swift --no-cache
-  record swift-remote-clean swiftlint lint --config .swiftlint.yml Clean.swift --no-cache
-  {
-    printf 'gitignore:\n'
-    cat .gitignore
-    printf '\ncache:\n'
-    find .swiftlint -type f
-  } >"$EVIDENCE/swift-remote-side-effects.txt"
+for version in 9 10; do
+  name=no-comments-eslint$version
+  pushd "$SAMPLE/$name" >/dev/null
+  write_js_package "$name"
+  record "$name-add" pnpm add -D "eslint@$version"
+  record "$name-forbidden" pnpm exec eslint src/commented.js
+  record "$name-disabled" pnpm exec eslint src/disabled.js
+  record "$name-clean" pnpm exec eslint src/clean.js
+  record "$name-fixed" pnpm exec eslint --fix src/fixed.js
+  cp src/fixed.js "$EVIDENCE/$name-fixed.js"
   popd >/dev/null
-  require_forbidden swift-remote-forbidden
-  require_clean swift-remote-clean
-  if [ -f "$SAMPLE/swift-remote/.gitignore" ] && grep -F -q '.swiftlint/RemoteConfigCache' "$SAMPLE/swift-remote/.gitignore" && [ -d "$SAMPLE/swift-remote/.swiftlint/RemoteConfigCache/v1" ]; then
-    mark_pass "swift-remote cache and gitignore"
-  else
-    mark_fail "swift-remote cache and gitignore"
-  fi
-else
-  note "SKIP swift-remote checkout differs from origin/main"
-  mark_fail "swift-remote not run"
-fi
+  require_exit "$name-add" 0
+  require_forbidden "$name-forbidden"
+  require_forbidden "$name-disabled"
+  require_clean "$name-clean"
+  require_fixed "$name-fixed"
+done
+
+pushd "$SAMPLE/swift" >/dev/null
+write_swift_sources
+cp "$LINT_SKILL/swiftlint.yml" .swiftlint.yml
+cp .swiftlint.yml "$EVIDENCE/swift.swiftlint.yml"
+cp Forbidden.swift "$EVIDENCE/swift-Forbidden.swift"
+cp Clean.swift "$EVIDENCE/swift-Clean.swift"
+record swift-forbidden swiftlint lint --config .swiftlint.yml Forbidden.swift --no-cache
+record swift-clean swiftlint lint --config .swiftlint.yml Clean.swift --no-cache
+record swift-check "$ROOT/plugins/no-comments/check-swift.sh" "$LINT_SKILL"
+popd >/dev/null
+require_forbidden swift-forbidden
+require_clean swift-clean
+require_exit swift-check 0
 
 pushd "$SAMPLE/pr-why" >/dev/null
 record pr-why-init git init -b main
@@ -412,8 +370,7 @@ plugin_result() {
 }
 
 {
-  plugin_result no-comments '^FAIL no-comments'
-  plugin_result no-comments-swift '^FAIL swift-'
+  plugin_result no-comments '^FAIL (no-comments|swift)'
   plugin_result pr-why '^FAIL pr-why'
   plugin_result pr-media '^FAIL pr-media'
   plugin_result pr-format '^FAIL pr-format'
@@ -431,7 +388,7 @@ if [ -d "$SAMPLE" ]; then
   note "FAIL cleanup sample remains"
   fail=1
 fi
-if [ ! -f "$EVIDENCE/summary.txt" ] || [ ! -f "$EVIDENCE/no-comments-forbidden.exit" ] || [ ! -f "$EVIDENCE/swift-local-forbidden.exit" ] || [ ! -f "$EVIDENCE/pr-why-rewrite.exit" ] || [ ! -f "$EVIDENCE/pr-media-check.exit" ] || [ ! -f "$EVIDENCE/pr-format-check.exit" ]; then
+if [ ! -f "$EVIDENCE/summary.txt" ] || [ ! -f "$EVIDENCE/no-comments-eslint10-forbidden.exit" ] || [ ! -f "$EVIDENCE/swift-forbidden.exit" ] || [ ! -f "$EVIDENCE/pr-why-rewrite.exit" ] || [ ! -f "$EVIDENCE/pr-media-check.exit" ] || [ ! -f "$EVIDENCE/pr-format-check.exit" ]; then
   printf 'FAIL evidence missing after cleanup\n' | tee -a "$EVIDENCE/summary.txt"
   fail=1
 fi

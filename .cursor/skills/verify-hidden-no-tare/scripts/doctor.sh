@@ -32,7 +32,6 @@ need_bin pnpm
 need_bin npx
 need_bin swift
 need_bin swiftlint
-need_bin realpath
 
 if command -v node >/dev/null 2>&1; then
   printf 'node %s\n' "$(node -v)"
@@ -47,12 +46,12 @@ if command -v swiftlint >/dev/null 2>&1; then
   printf 'swiftlint %s\n' "$(swiftlint version)"
 fi
 
-need_file plugins/no-comments/package.json
-need_file plugins/no-comments/index.js
-need_file plugins/no-comments/no-comments.js
 need_file plugins/no-comments/README.md
-need_file plugins/no-comments-swift/.swiftlint.yml
-need_file plugins/no-comments-swift/README.md
+need_file plugins/no-comments/check-swift.sh
+need_file plugins/no-comments/skills/create-no-comments-lint/SKILL.md
+need_file plugins/no-comments/skills/create-no-comments-lint/no-comments.mjs
+need_file plugins/no-comments/skills/create-no-comments-lint/swiftlint.yml
+need_file plugins/no-comments/skills/maintain-no-comments-lint/SKILL.md
 need_file plugins/pr-why/README.md
 need_file plugins/pr-why/pr-why.md
 need_file plugins/pr-why/skills/pr-why/SKILL.md

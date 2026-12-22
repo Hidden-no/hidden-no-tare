@@ -3,8 +3,9 @@ import { describe, it } from "node:test";
 import { Linter, RuleTester } from "eslint";
 import css from "@eslint/css";
 import html from "@html-eslint/eslint-plugin";
-import plugin from "./index.js";
-import rule from "./no-comments.js";
+import plugin from "./skills/create-no-comments-lint/no-comments.mjs";
+
+const rule = plugin.rules["no-comments"];
 
 RuleTester.describe = describe;
 RuleTester.it = it;
@@ -199,10 +200,6 @@ tester.run("no-comments", rule, {
       errors: [{ messageId: "forbidden", line: 1 }],
     },
   ],
-});
-
-it("プラグインは no-comments ルールを返す", () => {
-  assert.equal(plugin.rules["no-comments"], rule);
 });
 
 it("allow の正規表現が不正なら、その場で落とす", () => {

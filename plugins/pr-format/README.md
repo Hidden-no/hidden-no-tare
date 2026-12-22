@@ -7,10 +7,10 @@
 スキルとして入れる。
 
 ```sh
-npx skills add <user>/hidden-no-tare --skill pr-format
+npx skills add RyoyaFukasawa/hidden-no-tare --skill pr-format
 ```
 
-`<user>` は、[ESLint 版の導入](../no-comments/README.md#導入) にある `github:` のユーザーと同じである。全プロジェクトで使うなら `-g` を付ける。原本を直したあとは、`npx skills update` で届く。
+全プロジェクトで使うなら `-g` を付ける。原本を直したあとは、`npx skills update` で届く。
 
 [`pr-format.md`](pr-format.md) の1行を、利用側の `AGENTS.md` に貼る。
 
@@ -23,7 +23,7 @@ npx skills add <user>/hidden-no-tare --skill pr-format
 
 合わないものを1行ずつ出し、終了コード 1 で終わる。使い方の間違いは 2 である。
 
-見出しに何を書くか、変更の中身と type が合っているかは調べない。`## Why` をいつ書くかは [PR の Why](../pr-why/README.md) が扱う。
+見出しに何を書くか、`## Why` をいつ書くか、変更の中身と type が合っているかは調べない。
 
 ## なぜか
 
