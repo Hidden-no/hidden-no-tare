@@ -6,7 +6,7 @@
 
 - リポジトリのルートで `scripts/doctor.sh` を実行し、終了コード 0 である。
 - サンプルは空のディレクトリから作る。パスは `/tmp/verify-hidden-no-tare-$RUN_ID` の下である。hidden-no-tare の作業ツリーには作らない。
-- 導入元は、`plugins/no-comments`、`plugins/no-comments-swift`、`plugins/pr-why`、`plugins/pr-media`、`plugins/pr-format` が `origin/main` と一致するときは README の公開コマンド、一致しないときはチェックアウトである。
+- 導入元は、`plugins/no-comments`、`plugins/pr-why`、`plugins/pr-media`、`plugins/pr-format` が `origin/main` と一致するときは README の公開コマンド、一致しないときはチェックアウトである。
 - `swiftlint` は PATH にあり、SourceKit を使うバイナリである。`swift` も PATH にある。
 - この実行が起動していないサンプルは drive しない。
 
@@ -21,7 +21,6 @@
 
 - コマンド、標準出力、標準エラー、終了コードを残す。
 - lint は、コメント付きが落ちることと、コメントの無いコードが通ることを、両方残す。
-- リモートの SwiftLint 設定は、サンプルにできたキャッシュと `.gitignore` の追記も残す。
 - 公開の main を入れる実行は、チェックアウトの未コミット変更を証明したことにしない。
 - 飛ばした入口は、別の入口の成功で検証済みにしない。
 
@@ -36,8 +35,7 @@
 
 ## Features
 
-- [no-comments](./no-comments.md) は、ESLint の導入と、コメントの拒否、コメントの無いコードの通過である。
-- [no-comments-swift](./no-comments-swift.md) は、SwiftLint の `parent_config` と、同じ拒否と通過である。
+- [no-comments](./no-comments.md) は、2つのスキルの導入と、写したルールが ESLint と SwiftLint でコメントを拒否し、コメントの無いコードを通すことである。
 - [pr-why](./pr-why.md) は、スキルの導入と、`related-prs.sh` が足し算では何も出さず、消した行の PR は出すことである。
 - [pr-media](./pr-media.md) は、2つのスキルの導入と、画像を載せて本文に貼る行を出すことである。
 - [pr-format](./pr-format.md) は、スキルの導入と、形の違うコミット、タイトル、本文を落とすことである。

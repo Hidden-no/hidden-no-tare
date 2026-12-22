@@ -63,7 +63,7 @@ function removal(text, comment, [start, end]) {
   return gap === null ? null : [start, end, gap];
 }
 
-export default {
+const rule = {
   meta: {
     type: "problem",
     fixable: "code",
@@ -115,3 +115,29 @@ export default {
     return { Program: check, StyleSheet: check };
   },
 };
+
+const plugin = {
+  meta: {
+    name: "no-comments",
+  },
+  rules: {
+    "no-comments": rule,
+  },
+};
+
+plugin.configs = {
+  recommended: {
+    name: "no-comments/recommended",
+    plugins: {
+      "no-comments": plugin,
+    },
+    linterOptions: {
+      noInlineConfig: true,
+    },
+    rules: {
+      "no-comments/no-comments": "error",
+    },
+  },
+};
+
+export default plugin;

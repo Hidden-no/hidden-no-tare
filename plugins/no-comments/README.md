@@ -1,16 +1,29 @@
 # コメントを禁止する
 
-JavaScript・TypeScript・CSS・HTML のコメントを、ESLint（flat config、v9 か v10）で落とす。パッケージ名は `eslint-plugin-no-comments`。`plugins` は、プロジェクトへ Git 依存で入れて使う部品である。
+コメントを lint で落とし、回避策を言い訳のコメントで残せないようにする。言語も linter もプロジェクトごとに違うので、できあがった lint は配らない。リポジトリに合う lint を作るスキルと、それを手入れするスキルを配る。
 
-## 止めるもの
+## 導入
 
-`//` と `/* */`。JSDoc も `TODO` も同じである。[CSS と HTML](#css-と-html) では `/* */` と `<!-- -->`。
+スキルとして入れる。
 
-エラー文は、禁止で終わらせない。直し方を返す。
-
-```text
-コメントは禁止です。回避策を説明したくなったら、まず症状を再現して根本原因を直してください。
+```sh
+npx skills add RyoyaFukasawa/hidden-no-tare --skill create-no-comments-lint --skill maintain-no-comments-lint
 ```
+
+全プロジェクトで使うなら `-g` を付ける。原本を直したあとは、`npx skills update` で届く。
+
+1. [`/create-no-comments-lint`](skills/create-no-comments-lint/SKILL.md) を1回実行する。エージェントがリポジトリを調べ、いまある linter にルールを足し、残っているコメントを片付ける。
+2. あとは、いつもの lint がコメントを落とす。
+3. 言語やディレクトリ、linter が変わったら、[`/maintain-no-comments-lint`](skills/maintain-no-comments-lint/SKILL.md) を実行する。
+
+ESLint と SwiftLint のプロジェクトには、確かめてあるルールがそのまま写る。
+
+- [`no-comments.mjs`](skills/create-no-comments-lint/no-comments.mjs): ESLint（v9 か v10）のルール。JavaScript、TypeScript、CSS、HTML を見る。
+- [`swiftlint.yml`](skills/create-no-comments-lint/swiftlint.yml): SwiftLint の `custom_rules`。
+
+ほかの言語では、同じ条件を満たす lint を、エージェントがその言語の字句解析で書く。
+
+以前の `eslint-plugin-no-comments` の依存と、SwiftLint の `parent_config` での配布はやめた。使っているプロジェクトで `/create-no-comments-lint` を実行すると、写しに置き換わる。
 
 ## なぜか
 
@@ -20,65 +33,11 @@ SpaceXAI の Grok Bot チームは、コメントの約99%を lint で禁止し�
 
 これは [ハーネス原則の第4条](../../principles/harness.md#4-文章で縛る前に速いフィードバックと仕組みで縛る)「文章で縛る前に速いフィードバックと仕組みで縛る」である。コメントを書くな、と文章で足す前に、lint が落とす。
 
-## 導入
+ルールをパッケージで配ると、対象は配った linter の言語だけになる。通すべきツールへの指示も、除くべき生成物も、プロジェクトごとに違う。リポジトリを調べて合うものを作る進め方は、[pstack](../../guides/pstack.md) の `create-verification-skill` と `maintain-verification-skill` にならった。
 
-devDependency として入れる。
+pstack の `no-comments` は、差分のコメントを一度消し、隠れていた回避策を直すスキルである。こちらは、これから書かれるコメントを落とす lint を作る。両方使える。
 
-```sh
-pnpm add -D "github:RyoyaFukasawa/hidden-no-tare#path:/plugins/no-comments"
-```
+## 確認
 
-コミットやブランチを指定するときは、`#` のあとに ref を置き、`&path:/plugins/no-comments` を続ける。原本を直したあとは、`pnpm update eslint-plugin-no-comments` で届く。
-
-`eslint.config.js` でプラグインとして読む。`import` を使うので、パッケージが CommonJS のときはファイル名を `eslint.config.mjs` にする。
-
-```js
-import noComments from "eslint-plugin-no-comments";
-
-export default [noComments.configs.recommended];
-```
-
-`recommended` は、ルールに加えて `noInlineConfig: true` を付ける。これが無いと、ファイルに `/* eslint-disable */` と書くだけで、このルールごと止まる。付けると、ほかのルールの `eslint-disable` も効かなくなる。ルールを外したいファイルがあれば、`eslint.config.js` の `files` で外す。
-
-既にあるコメントは `eslint --fix` で消える。ツールへの指示に見えるもの（`webpackChunkName:`、`prettier-ignore`、`/*! */`、`<!--[if mso]>` など）と、消すと意味が変わりうるものは消さずに、エラーだけを出す。消したあとは差分を確かめる。
-
-このディレクトリでの確認は `npm test`。
-
-### CSS と HTML
-
-ESLint の言語プラグイン [`@eslint/css`](https://github.com/eslint/css) と [`@html-eslint/eslint-plugin`](https://html-eslint.org/) を、使う分だけ入れて足す。
-
-```js
-import css from "@eslint/css";
-import html from "@html-eslint/eslint-plugin";
-import noComments from "eslint-plugin-no-comments";
-
-export default [
-  noComments.configs.recommended,
-  { files: ["**/*.css"], plugins: { css }, language: "css/css" },
-  { files: ["**/*.html"], plugins: { html }, language: "html/html" },
-];
-```
-
-JavaScript だけのルール（`@eslint/js` の `recommended` など）を同じ設定に並べるときは、`files` で JavaScript に絞る。HTML の中の `<style>` と `<script>` のコメントは見ない。
-
-## 許可リスト
-
-通すのは、ツールへの指示だけである。
-
-- `@ts-` で始まるもの（`@ts-expect-error`、`@ts-ignore` など）
-- `#__PURE__`
-
-ファイル先頭の shebang（`#!`）は許可リストには入れない。ESLint はこれをコメント配列に入れ、種類を `Shebang` にする。ルールはその種類をエラーにしない。
-
-`eslint-disable` は通さない。`noInlineConfig` で効かなくなり、残るのは説明だけだからである。
-
-足すときは `allow` に、正規表現の配列を渡す。既定の許可は残る。照合先はコメント本文で、`//` と `/* */` を除き、前後の空白を除いたものである。
-
-```js
-rules: {
-  "no-comments/no-comments": ["error", { allow: ["^prettier-ignore$"] }],
-}
-```
-
-`// prettier-ignore` を足す例である。ツールが読まないと壊れるものだけ足す。
+- `npm install` のあとに `npm test`。`no-comments.mjs` を見る。
+- `./check-swift.sh`。`swiftlint.yml` を見る。SourceKit を使う `swiftlint` が要る。引数にスキルのフォルダを渡すと、入れたあとの `create-no-comments-lint` を見る。
