@@ -1,4 +1,4 @@
-# 秘伝の書
+# Hidden-no-Sho
 
 考えてきた原則をまとめた読み物です。
 
@@ -21,4 +21,4 @@
 
 ## Skills
 
-プロジェクトに入れて使うスキルは、[秘伝のスキル](https://github.com/Hidden-no/skills) にあります。
+プロジェクトに入れて使うスキルは、[Hidden-no-Skills](https://github.com/Hidden-no/skills) にあります。
