@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-base=${1:-origin/main}
+base=$(git merge-base "${1:-origin/main}" HEAD)
 mainline=$(git rev-list --first-parent "$base")
 
 pr_of() {
@@ -18,7 +18,7 @@ pr_of() {
   fi
 }
 
-git diff -U0 "$base...HEAD" | awk '
+git diff -U0 "$base" HEAD | awk '
   /^--- / { file = ($2 == "/dev/null") ? "" : substr($2, 3); next }
   /^@@ / {
     if (file == "") next
