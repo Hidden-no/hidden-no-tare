@@ -11,7 +11,7 @@
 ## How to get to it (user POV)
 
 - プロジェクトで `npx skills add RyoyaFukasawa/hidden-no-tare --skill pr-why` を実行する。
-- `implants/pr-why/pr-why.md` の1行を、利用側の `AGENTS.md` に貼る。
+- `plugins/pr-why/pr-why.md` の1行を、利用側の `AGENTS.md` に貼る。
 - リポジトリの中で、入れたスキルの `related-prs.sh` に、PR の向き先（`origin/main`）を渡す。
 
 ## Driving it with shell
@@ -26,7 +26,7 @@ Preconditions:
 - **足し算のブランチを作る。** `add-only` で `decision.txt` の末尾に `added only` を足してコミットする。既存の行は残す。
 - **書き換えのブランチを作る。** `rewrite` で `decision.txt` を `replaced the decision` だけにしてコミットする。
 - **スキルを入れる。** `main` に戻してから実行する。導入元が readme のときは `npx --yes skills add RyoyaFukasawa/hidden-no-tare --skill pr-why -a cursor -y` である。checkout のときは、ソースをリポジトリのパスに替える。終了コードは 0 である。`.agents/skills/pr-why/related-prs.sh` が実行できる。
-- **1行を貼る。** `implants/pr-why/pr-why.md` を、サンプルの `AGENTS.md` にコピーする。2つのファイルは一致する。
+- **1行を貼る。** `plugins/pr-why/pr-why.md` を、サンプルの `AGENTS.md` にコピーする。2つのファイルは一致する。
 - **足し算では何も出ない。** `add-only` をチェックアウトし、`.agents/skills/pr-why/related-prs.sh origin/main` を実行する。終了コードは 0 である。標準出力も標準エラーも空である。
 - **古い行の書き換えは PR を出す。** `rewrite` をチェックアウトし、同じスクリプトを実行する。終了コードは 0 である。標準出力に `Merge pull request #7 from example/old-decision` がある。`git log -1 --format=%cI old-decision` は `2020-01-15` で始まる。
 - **Proof.** 導入、足し算、書き換え、古いコミットの日付の command、stdout、stderr、exit を残す。空の出力は、失敗ではなく、足し算の証明である。

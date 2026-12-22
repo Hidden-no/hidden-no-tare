@@ -1,12 +1,12 @@
 # hidden-no-tare の検証マップ
 
-このディレクトリが、implant の振る舞いを検証するときの正本である。先にこの索引を読み、対象のファイルの手順で drive する。
+このディレクトリが、plugin の振る舞いを検証するときの正本である。先にこの索引を読み、対象のファイルの手順で drive する。
 
 ## Baseline preconditions
 
 - リポジトリのルートで `scripts/doctor.sh` を実行し、終了コード 0 である。
 - サンプルは空のディレクトリから作る。パスは `/tmp/verify-hidden-no-tare-$RUN_ID` の下である。hidden-no-tare の作業ツリーには作らない。
-- 導入元は、`implants/no-comments`、`implants/no-comments-swift`、`implants/pr-why`、`implants/pr-media`、`implants/pr-format` が `origin/main` と一致するときは README の公開コマンド、一致しないときはチェックアウトである。
+- 導入元は、`plugins/no-comments`、`plugins/no-comments-swift`、`plugins/pr-why`、`plugins/pr-media`、`plugins/pr-format` が `origin/main` と一致するときは README の公開コマンド、一致しないときはチェックアウトである。
 - `swiftlint` は PATH にあり、SourceKit を使うバイナリである。`swift` も PATH にある。
 - この実行が起動していないサンプルは drive しない。
 

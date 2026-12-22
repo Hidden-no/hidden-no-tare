@@ -1,6 +1,6 @@
 # コメントを禁止する
 
-JavaScript・TypeScript・CSS・HTML のコメントを、ESLint（flat config、v9 か v10）で落とす。パッケージ名は `eslint-plugin-no-comments`。`implants` は、プロジェクトへ Git 依存で入れて使う部品である。
+JavaScript・TypeScript・CSS・HTML のコメントを、ESLint（flat config、v9 か v10）で落とす。パッケージ名は `eslint-plugin-no-comments`。`plugins` は、プロジェクトへ Git 依存で入れて使う部品である。
 
 ## 止めるもの
 
@@ -25,10 +25,10 @@ SpaceXAI の Grok Bot チームは、コメントの約99%を lint で禁止し�
 devDependency として入れる。
 
 ```sh
-pnpm add -D "github:RyoyaFukasawa/hidden-no-tare#path:/implants/no-comments"
+pnpm add -D "github:RyoyaFukasawa/hidden-no-tare#path:/plugins/no-comments"
 ```
 
-コミットやブランチを指定するときは、`#` のあとに ref を置き、`&path:/implants/no-comments` を続ける。原本を直したあとは、`pnpm update eslint-plugin-no-comments` で届く。
+コミットやブランチを指定するときは、`#` のあとに ref を置き、`&path:/plugins/no-comments` を続ける。原本を直したあとは、`pnpm update eslint-plugin-no-comments` で届く。
 
 `eslint.config.js` でプラグインとして読む。`import` を使うので、パッケージが CommonJS のときはファイル名を `eslint.config.mjs` にする。
 

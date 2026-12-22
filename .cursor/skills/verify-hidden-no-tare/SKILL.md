@@ -1,21 +1,21 @@
 ---
 name: verify-hidden-no-tare
-description: hidden-no-tare の implant（no-comments、no-comments-swift、pr-why、pr-media、pr-format）を、使い捨てのサンプルへ各 README の手順で入れ、シェルから lint とスクリプトの効き目を確かめる。UI は無い。implant を変えたあとに使う。
+description: hidden-no-tare の plugin（no-comments、no-comments-swift、pr-why、pr-media、pr-format）を、使い捨てのサンプルへ各 README の手順で入れ、シェルから lint とスクリプトの効き目を確かめる。UI は無い。plugin を変えたあとに使う。
 ---
 
 # hidden-no-tare を検証する
 
-このリポジトリの表面は、プロジェクトへ埋め込んで使う implant である。サーバは無い。検証は、空のディレクトリへ README の手順で入れ、コメントの lint と、スキルのスクリプトを実行し、終了コードと出力を残す。
+このリポジトリの表面は、プロジェクトへ埋め込んで使う plugin である。サーバは無い。検証は、空のディレクトリへ README の手順で入れ、コメントの lint と、スキルのスクリプトを実行し、終了コードと出力を残す。
 
 対象は次の5つだけである。
 
-- `implants/no-comments`
-- `implants/no-comments-swift`
-- `implants/pr-why`
-- `implants/pr-media`
-- `implants/pr-format`
+- `plugins/no-comments`
+- `plugins/no-comments-swift`
+- `plugins/pr-why`
+- `plugins/pr-media`
+- `plugins/pr-format`
 
-マップは `features/` にある。1 implant が 1 ファイルである。
+マップは `features/` にある。1 plugin が 1 ファイルである。
 
 ## Launch
 
@@ -35,15 +35,15 @@ description: hidden-no-tare の implant（no-comments、no-comments-swift、pr-w
 
 `verify.sh` はサンプルを `/tmp/verify-hidden-no-tare-$RUN_ID` に作る。`RUN_ID` の既定は UTC の時刻と PID である。同じ検証を重ねてもディレクトリは共有しない。hidden-no-tare の作業ツリーには入れない。
 
-`origin/main` と `implants/no-comments`、`implants/no-comments-swift`、`implants/pr-why`、`implants/pr-media`、`implants/pr-format` の差分が空なら、導入元は README の公開コマンドである。差分があるときは、その公開コマンドは main を入れてしまい、このチェックアウトを証明しない。そのときは導入元だけをチェックアウトに替える。形は README のままである。
+`origin/main` と `plugins/no-comments`、`plugins/no-comments-swift`、`plugins/pr-why`、`plugins/pr-media`、`plugins/pr-format` の差分が空なら、導入元は README の公開コマンドである。差分があるときは、その公開コマンドは main を入れてしまい、このチェックアウトを証明しない。そのときは導入元だけをチェックアウトに替える。形は README のままである。
 
-- no-comments: `pnpm add -D "git+file://$ROOT#path:/implants/no-comments"`
-- no-comments-swift: `parent_config` を、サンプルから `implants/no-comments-swift/.swiftlint.yml` への相対パスにする。リモート URL は走らせない
+- no-comments: `pnpm add -D "git+file://$ROOT#path:/plugins/no-comments"`
+- no-comments-swift: `parent_config` を、サンプルから `plugins/no-comments-swift/.swiftlint.yml` への相対パスにする。リモート URL は走らせない
 - pr-why: `npx --yes skills add "$ROOT" --skill pr-why -a cursor -y`
 - pr-media: `npx --yes skills add "$ROOT" --skill create-pr-media-skill --skill maintain-pr-media-skill -a cursor -y`
 - pr-format: `npx --yes skills add "$ROOT" --skill pr-format -a cursor -y`
 
-pnpm の git 依存は、コミットされたツリーを入れる。未コミットの編集は入らない。差分があるのに未コミットなら、先にその implant をコミットしてから検証する。
+pnpm の git 依存は、コミットされたツリーを入れる。未コミットの編集は入らない。差分があるのに未コミットなら、先にその plugin をコミットしてから検証する。
 
 ## Doctor
 
@@ -57,9 +57,9 @@ pnpm の git 依存は、コミットされたツリーを入れる。未コミ�
 
 - `git`、`node`、`pnpm`、`npx`、`swift`、`swiftlint`、`realpath`が PATH にある
 - `swift --version` と `swiftlint version` が返る
-- 上の5 implant の README と、導入に使うファイルがある
+- 上の5 plugin の README と、導入に使うファイルがある
 
-`swiftlint` は SourceKit を使うバイナリである。`swiftlint-static` は `match_kinds` を飛ばすか、落ちる。Linux では `swift` が同じ PATH から見え、ツールチェインの `libsourcekitdInProc.so` を読めること。doctor が失敗したら、直し方を implant の中に書かず、足りないコマンドを報告して止まる。
+`swiftlint` は SourceKit を使うバイナリである。`swiftlint-static` は `match_kinds` を飛ばすか、落ちる。Linux では `swift` が同じ PATH から見え、ツールチェインの `libsourcekitdInProc.so` を読めること。doctor が失敗したら、直し方を plugin の中に書かず、足りないコマンドを報告して止まる。
 
 ## Drive
 
@@ -70,7 +70,7 @@ pnpm の git 依存は、コミットされたツリーを入れる。未コミ�
 - やって見せたコマンド、標準出力、標準エラー、終了コード
 - その結果として残った状態（lint のエラー文、空の出力、導入されたファイル）
 
-禁止コメントのエラー文は、どの implant もこれである。
+禁止コメントのエラー文は、どの plugin もこれである。
 
 ```text
 コメントは禁止です。回避策を説明したくなったら、まず症状を再現して根本原因を直してください。
@@ -83,7 +83,7 @@ pnpm の git 依存は、コミットされたツリーを入れる。未コミ�
 - pr-why は、足しただけの差分では何も出さず、消した行または書き換えた行については、その行を入れたコミットを出す。日付が古くても出す
 - pr-media と pr-format は、入れたスキルに対する `check.sh` が終了コード 0 である
 
-ESLint 10 を並べたときの peer 警告は記録する。警告の有無では失敗にしない。lint の終了コードとエラー文で判定する。警告を消すために implant は変えない。
+ESLint 10 を並べたときの peer 警告は記録する。警告の有無では失敗にしない。lint の終了コードとエラー文で判定する。警告を消すために plugin は変えない。
 
 ## Evidence
 
@@ -100,7 +100,7 @@ ESLint 10 を並べたときの peer 警告は記録する。警告の有無で�
 - `<name>.stderr`
 - `<name>.exit` — 終了コードだけ
 
-`summary.txt` に `PASS` と `FAIL` を足し、最後に implant ごとの `pass` または `fail` と、`result: pass` または `result: fail` を書く。`source.txt` に、導入元が `readme` か `checkout` かと、HEAD を書く。
+`summary.txt` に `PASS` と `FAIL` を足し、最後に plugin ごとの `pass` または `fail` と、`result: pass` または `result: fail` を書く。`source.txt` に、導入元が `readme` か `checkout` かと、HEAD を書く。
 
 モックは使わない。pnpm、ESLint、SwiftLint、`npx skills`、`git blame` を、サンプルの中で本当に動かす。
 

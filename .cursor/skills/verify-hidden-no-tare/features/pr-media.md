@@ -21,7 +21,7 @@ Preconditions:
 - doctor が終了コード 0 である。
 
 - **スキルを入れる。** 導入元が readme のときは `npx --yes skills add RyoyaFukasawa/hidden-no-tare --skill create-pr-media-skill --skill maintain-pr-media-skill -a cursor -y` である。checkout のときは、ソースをリポジトリのパスに替える。終了コードは 0 である。
-- **載せる。** `<hidden-no-tare>/implants/pr-media/check.sh .agents/skills/create-pr-media-skill` を実行する。終了コードは 0 で、`ng` の行が無い。
+- **載せる。** `<hidden-no-tare>/plugins/pr-media/check.sh .agents/skills/create-pr-media-skill` を実行する。終了コードは 0 で、`ng` の行が無い。
 - **Proof.** 導入と `check.sh` の command、stdout、stderr、exit を残す。
 
 ## Gotchas

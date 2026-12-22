@@ -38,7 +38,7 @@
 
 文章は読み飛ばされても何も起きないが、仕組みはエージェントが間違えたその場で落ちる。
 
-- 「コメントを書かない」は AGENTS.md に書かず、lint で落とす（[no-comments](../implants/no-comments/README.md)）
+- 「コメントを書かない」は AGENTS.md に書かず、lint で落とす（[no-comments](../plugins/no-comments/README.md)）
 - 型の間違いは、CI で数十分後に知るより、watch の型チェックで数秒後に知る方が、その場で直せる
 
 ## 5. 取り返しのつかないことだけは確実に止める

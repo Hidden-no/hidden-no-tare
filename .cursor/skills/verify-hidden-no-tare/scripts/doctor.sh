@@ -47,28 +47,28 @@ if command -v swiftlint >/dev/null 2>&1; then
   printf 'swiftlint %s\n' "$(swiftlint version)"
 fi
 
-need_file implants/no-comments/package.json
-need_file implants/no-comments/index.js
-need_file implants/no-comments/no-comments.js
-need_file implants/no-comments/README.md
-need_file implants/no-comments-swift/.swiftlint.yml
-need_file implants/no-comments-swift/README.md
-need_file implants/pr-why/README.md
-need_file implants/pr-why/pr-why.md
-need_file implants/pr-why/skills/pr-why/SKILL.md
-need_file implants/pr-why/skills/pr-why/related-prs.sh
-need_file implants/pr-media/README.md
-need_file implants/pr-media/check.sh
-need_file implants/pr-media/skills/create-pr-media-skill/SKILL.md
-need_file implants/pr-media/skills/create-pr-media-skill/publish.sh
-need_file implants/pr-media/skills/create-pr-media-skill/paste.md
-need_file implants/pr-media/skills/create-pr-media-skill/cursor.js
-need_file implants/pr-media/skills/maintain-pr-media-skill/SKILL.md
-need_file implants/pr-format/README.md
-need_file implants/pr-format/pr-format.md
-need_file implants/pr-format/check.sh
-need_file implants/pr-format/skills/pr-format/SKILL.md
-need_file implants/pr-format/skills/pr-format/check-format.sh
+need_file plugins/no-comments/package.json
+need_file plugins/no-comments/index.js
+need_file plugins/no-comments/no-comments.js
+need_file plugins/no-comments/README.md
+need_file plugins/no-comments-swift/.swiftlint.yml
+need_file plugins/no-comments-swift/README.md
+need_file plugins/pr-why/README.md
+need_file plugins/pr-why/pr-why.md
+need_file plugins/pr-why/skills/pr-why/SKILL.md
+need_file plugins/pr-why/skills/pr-why/related-prs.sh
+need_file plugins/pr-media/README.md
+need_file plugins/pr-media/check.sh
+need_file plugins/pr-media/skills/create-pr-media-skill/SKILL.md
+need_file plugins/pr-media/skills/create-pr-media-skill/publish.sh
+need_file plugins/pr-media/skills/create-pr-media-skill/paste.md
+need_file plugins/pr-media/skills/create-pr-media-skill/cursor.js
+need_file plugins/pr-media/skills/maintain-pr-media-skill/SKILL.md
+need_file plugins/pr-format/README.md
+need_file plugins/pr-format/pr-format.md
+need_file plugins/pr-format/check.sh
+need_file plugins/pr-format/skills/pr-format/SKILL.md
+need_file plugins/pr-format/skills/pr-format/check-format.sh
 
 printf 'root %s\n' "$ROOT"
 exit "$fail"

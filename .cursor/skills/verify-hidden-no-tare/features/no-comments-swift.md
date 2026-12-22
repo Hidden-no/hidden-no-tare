@@ -1,6 +1,6 @@
 # no-comments-swift
 
-SwiftLint の `parent_config` に、この implant の `.swiftlint.yml` を書くと、`//` と `/* */` のある Swift は error で落ち、コメントの無い Swift は通る。文字列の中の URL は落ちない。
+SwiftLint の `parent_config` に、この plugin の `.swiftlint.yml` を書くと、`//` と `/* */` のある Swift は error で落ち、コメントの無い Swift は通る。文字列の中の URL は落ちない。
 
 ## Sub-features
 
@@ -11,7 +11,7 @@ SwiftLint の `parent_config` に、この implant の `.swiftlint.yml` を書�
 
 ## How to get to it (user POV)
 
-- 利用側の `.swiftlint.yml` に、`parent_config: https://raw.githubusercontent.com/RyoyaFukasawa/hidden-no-tare/main/implants/no-comments-swift/.swiftlint.yml` を書く。
+- 利用側の `.swiftlint.yml` に、`parent_config: https://raw.githubusercontent.com/RyoyaFukasawa/hidden-no-tare/main/plugins/no-comments-swift/.swiftlint.yml` を書く。
 - そのディレクトリで `swiftlint lint` を実行する。
 
 ## Driving it with shell
@@ -22,14 +22,14 @@ Preconditions:
 - `swiftlint version` が返り、バイナリは `swiftlint-static` ではない。
 - サンプルは空で、SwiftLint を起動するカレントディレクトリがそのサンプルである。
 
-- **ローカルの親を書く。** サンプルの `.swiftlint.yml` の `parent_config` を、`realpath --relative-to` で出した、`implants/no-comments-swift/.swiftlint.yml` への相対パスにする。
+- **ローカルの親を書く。** サンプルの `.swiftlint.yml` の `parent_config` を、`realpath --relative-to` で出した、`plugins/no-comments-swift/.swiftlint.yml` への相対パスにする。
 - **ファイルを書く。** `Forbidden.swift` は先頭が `// 残った` で、次の行が `let value = 1` である。`Clean.swift` は `let value = 1`、文字列 `"https://example.com/a"`、そして `greet` だけである。コメントは書かない。
 - **コメントを落とす。** サンプルをカレントにして `swiftlint lint --config .swiftlint.yml Forbidden.swift --no-cache` を実行する。終了コードは 0 以外である。エラー文 `コメントは禁止です。回避策を説明したくなったら、まず症状を再現して根本原因を直してください。` が出る。
 - **きれいなコードを通す。** 同じカレントで `swiftlint lint --config .swiftlint.yml Clean.swift --no-cache` を実行する。終了コードは 0 である。同じエラー文は無い。
 - **README の URL を別の空ディレクトリで書く。** 導入元が readme のときだけ行う。`.swiftlint.yml` は次である。
 
 ```yaml
-parent_config: https://raw.githubusercontent.com/RyoyaFukasawa/hidden-no-tare/main/implants/no-comments-swift/.swiftlint.yml
+parent_config: https://raw.githubusercontent.com/RyoyaFukasawa/hidden-no-tare/main/plugins/no-comments-swift/.swiftlint.yml
 remote_timeout: 10
 remote_timeout_if_cached: 10
 ```
