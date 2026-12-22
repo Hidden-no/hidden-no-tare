@@ -169,7 +169,7 @@ if [ "$(exit_of doctor)" != 0 ]; then
   exit 1
 fi
 
-if git -C "$ROOT" diff --quiet origin/main -- implants/no-comments implants/no-comments-swift implants/pr-why implants/pr-media; then
+if git -C "$ROOT" diff --quiet origin/main -- implants/no-comments implants/no-comments-swift implants/pr-why implants/pr-media implants/pr-format; then
   SOURCE=readme
 else
   SOURCE=checkout
@@ -177,11 +177,11 @@ fi
 {
   printf 'source=%s\n' "$SOURCE"
   printf 'head=%s\n' "$(git -C "$ROOT" rev-parse HEAD)"
-  git -C "$ROOT" diff --stat origin/main -- implants/no-comments implants/no-comments-swift implants/pr-why implants/pr-media || true
+  git -C "$ROOT" diff --stat origin/main -- implants/no-comments implants/no-comments-swift implants/pr-why implants/pr-media implants/pr-format || true
 } >"$EVIDENCE/source.txt"
 note "source $SOURCE"
 
-mkdir -p "$SAMPLE/no-comments" "$SAMPLE/no-comments-eslint10" "$SAMPLE/swift-local" "$SAMPLE/swift-remote" "$SAMPLE/pr-why" "$SAMPLE/pr-media"
+mkdir -p "$SAMPLE/no-comments" "$SAMPLE/no-comments-eslint10" "$SAMPLE/swift-local" "$SAMPLE/swift-remote" "$SAMPLE/pr-why" "$SAMPLE/pr-media" "$SAMPLE/pr-format"
 
 pushd "$SAMPLE/no-comments" >/dev/null
 write_js_package no-comments
@@ -348,6 +348,18 @@ else
   mark_fail "pr-media maintain installed"
 fi
 
+pushd "$SAMPLE/pr-format" >/dev/null
+if [ "$SOURCE" = readme ]; then
+  record pr-format-skills npx --yes skills add "$SKILL_SOURCE" --skill pr-format -a cursor -y
+else
+  record pr-format-skills npx --yes skills add "$ROOT" --skill pr-format -a cursor -y
+fi
+record pr-format-check "$ROOT/implants/pr-format/check.sh" .agents/skills/pr-format
+popd >/dev/null
+
+require_exit pr-format-skills 0
+require_exit pr-format-check 0
+
 implant_result() {
   local id=$1
   local pattern=$2
@@ -363,6 +375,7 @@ implant_result() {
   implant_result no-comments-swift '^FAIL swift-'
   implant_result pr-why '^FAIL pr-why'
   implant_result pr-media '^FAIL pr-media'
+  implant_result pr-format '^FAIL pr-format'
 } | tee -a "$EVIDENCE/summary.txt"
 
 if [ "$fail" -eq 0 ]; then
@@ -377,7 +390,7 @@ if [ -d "$SAMPLE" ]; then
   note "FAIL cleanup sample remains"
   fail=1
 fi
-if [ ! -f "$EVIDENCE/summary.txt" ] || [ ! -f "$EVIDENCE/no-comments-forbidden.exit" ] || [ ! -f "$EVIDENCE/swift-local-forbidden.exit" ] || [ ! -f "$EVIDENCE/pr-why-rewrite.exit" ] || [ ! -f "$EVIDENCE/pr-media-check.exit" ]; then
+if [ ! -f "$EVIDENCE/summary.txt" ] || [ ! -f "$EVIDENCE/no-comments-forbidden.exit" ] || [ ! -f "$EVIDENCE/swift-local-forbidden.exit" ] || [ ! -f "$EVIDENCE/pr-why-rewrite.exit" ] || [ ! -f "$EVIDENCE/pr-media-check.exit" ] || [ ! -f "$EVIDENCE/pr-format-check.exit" ]; then
   printf 'FAIL evidence missing after cleanup\n' | tee -a "$EVIDENCE/summary.txt"
   fail=1
 fi
