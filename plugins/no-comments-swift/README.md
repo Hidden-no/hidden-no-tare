@@ -1,6 +1,6 @@
 # コメントを禁止する
 
-ソースコードのコメントを、SwiftLint の `custom_rules` で落とす。利用側は `parent_config` に、このファイルの raw URL を書く。`implants` は、プロジェクトへ埋め込んで使う部品である。
+ソースコードのコメントを、SwiftLint の `custom_rules` で落とす。利用側は `parent_config` に、このファイルの raw URL を書く。`plugins` は、プロジェクトへ埋め込んで使う部品である。
 
 ## 止めるもの
 
@@ -25,10 +25,10 @@ SwiftLint は、ルール名を前後に付ける。`severity` は `error`。
 利用側の `.swiftlint.yml` に、このディレクトリの `.swiftlint.yml` を `parent_config` として書く。値は `https://` で始める。SwiftLint は、`http://` または `https://` で始まる値だけを、リモートの設定として読む。ローカルパスは、その設定ファイルがあるディレクトリからの相対パスである。
 
 ```yaml
-parent_config: https://raw.githubusercontent.com/<user>/hidden-no-tare/main/implants/no-comments-swift/.swiftlint.yml
+parent_config: https://raw.githubusercontent.com/<user>/hidden-no-tare/main/plugins/no-comments-swift/.swiftlint.yml
 ```
 
-`<user>` は、[ESLint 版の導入](../no-comments/README.md#導入) にある `github:` のユーザーと同じである。リポジトリは `hidden-no-tare`、ブランチは `main`、パスは `implants/no-comments-swift/.swiftlint.yml` である。
+`<user>` は、[ESLint 版の導入](../no-comments/README.md#導入) にある `github:` のユーザーと同じである。リポジトリは `hidden-no-tare`、ブランチは `main`、パスは `plugins/no-comments-swift/.swiftlint.yml` である。
 
 リモートの親は、さらにリモートの親を参照できる。ローカルパスの参照はできない。このファイルは `custom_rules` だけを足す。SwiftLint の既定のルールは、そのまま動く。
 
@@ -65,7 +65,7 @@ ESLint 版の `allow` に当たる口は無い。子で `custom_rules.no_comment
 引数に raw URL を渡すと、その URL を `parent_config` にして、同じサンプルを見る。キャッシュと `.gitignore` の追記は、一時ディレクトリで起きる。
 
 ```sh
-./check.sh https://raw.githubusercontent.com/<user>/hidden-no-tare/<ref>/implants/no-comments-swift/.swiftlint.yml
+./check.sh https://raw.githubusercontent.com/<user>/hidden-no-tare/<ref>/plugins/no-comments-swift/.swiftlint.yml
 ```
 
 Linux の公式 zip（`swiftlint_linux_amd64.zip`）には二つのバイナリがある。`swiftlint` は SourceKit を使う。`swiftlint-static` は SourceKit を切ってあり、このルールを飛ばすか、落ちる。`match_kinds` は SourceKit の構文種別を見るので、動くのは前者である。`libsourcekitdInProc.so` は Swift ツールチェインにあり、`LINUX_SOURCEKIT_LIB_PATH` か、`swift` 実行ファイルから辿った `lib` から読まれる。

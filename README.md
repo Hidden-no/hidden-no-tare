@@ -19,12 +19,12 @@
 
 - [pstack の導入](guides/pstack.md)
 
-## Implants
+## Plugins
 
 プロジェクトに埋め込んで使う部品。
 
-- [コメントを禁止する](implants/no-comments/README.md)
-- [コメントを禁止する（Swift）](implants/no-comments-swift/README.md)
-- [PR の Why](implants/pr-why/README.md)
-- [PR に画面を載せる](implants/pr-media/README.md)
-- [コミットと PR の形](implants/pr-format/README.md)
+- [コメントを禁止する](plugins/no-comments/README.md)
+- [コメントを禁止する（Swift）](plugins/no-comments-swift/README.md)
+- [PR の Why](plugins/pr-why/README.md)
+- [PR に画面を載せる](plugins/pr-media/README.md)
+- [コミットと PR の形](plugins/pr-format/README.md)

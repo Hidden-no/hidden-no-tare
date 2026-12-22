@@ -11,7 +11,7 @@
 ## How to get to it (user POV)
 
 - プロジェクトで `npx skills add RyoyaFukasawa/hidden-no-tare --skill pr-format` を実行する。
-- `implants/pr-format/pr-format.md` の1行を `AGENTS.md` に貼る。
+- `plugins/pr-format/pr-format.md` の1行を `AGENTS.md` に貼る。
 - PR のブランチで、入れた `check-format.sh` に `commits origin/main` か、`pr` とタイトルと本文のファイルを渡す。
 
 ## Driving it with shell
@@ -21,7 +21,7 @@ Preconditions:
 - doctor が終了コード 0 である。
 
 - **スキルを入れる。** 導入元が readme のときは `npx --yes skills add RyoyaFukasawa/hidden-no-tare --skill pr-format -a cursor -y` である。checkout のときは、ソースをリポジトリのパスに替える。終了コードは 0 である。
-- **調べる。** `<hidden-no-tare>/implants/pr-format/check.sh .agents/skills/pr-format` を実行する。終了コードは 0 で、`ng` の行が無い。
+- **調べる。** `<hidden-no-tare>/plugins/pr-format/check.sh .agents/skills/pr-format` を実行する。終了コードは 0 で、`ng` の行が無い。
 - **Proof.** 導入と `check.sh` の command、stdout、stderr、exit を残す。
 
 ## Gotchas

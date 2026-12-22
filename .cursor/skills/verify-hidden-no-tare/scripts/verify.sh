@@ -11,8 +11,8 @@ RUN_ID=${RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)-$$}
 EVIDENCE=${EVIDENCE:-$ROOT/.cursor/skills/verify-hidden-no-tare/evidence/$RUN_ID}
 SAMPLE=${SAMPLE:-/tmp/verify-hidden-no-tare-$RUN_ID}
 MESSAGE='コメントは禁止です。回避策を説明したくなったら、まず症状を再現して根本原因を直してください。'
-GITHUB_SPEC='github:RyoyaFukasawa/hidden-no-tare#path:/implants/no-comments'
-REMOTE_CONFIG='https://raw.githubusercontent.com/RyoyaFukasawa/hidden-no-tare/main/implants/no-comments-swift/.swiftlint.yml'
+GITHUB_SPEC='github:RyoyaFukasawa/hidden-no-tare#path:/plugins/no-comments'
+REMOTE_CONFIG='https://raw.githubusercontent.com/RyoyaFukasawa/hidden-no-tare/main/plugins/no-comments-swift/.swiftlint.yml'
 SKILL_SOURCE='RyoyaFukasawa/hidden-no-tare'
 
 fail=0
@@ -177,7 +177,7 @@ if [ "$(exit_of doctor)" != 0 ]; then
   exit 1
 fi
 
-if git -C "$ROOT" diff --quiet origin/main -- implants/no-comments implants/no-comments-swift implants/pr-why implants/pr-media implants/pr-format; then
+if git -C "$ROOT" diff --quiet origin/main -- plugins/no-comments plugins/no-comments-swift plugins/pr-why plugins/pr-media plugins/pr-format; then
   SOURCE=readme
 else
   SOURCE=checkout
@@ -185,7 +185,7 @@ fi
 {
   printf 'source=%s\n' "$SOURCE"
   printf 'head=%s\n' "$(git -C "$ROOT" rev-parse HEAD)"
-  git -C "$ROOT" diff --stat origin/main -- implants/no-comments implants/no-comments-swift implants/pr-why implants/pr-media implants/pr-format || true
+  git -C "$ROOT" diff --stat origin/main -- plugins/no-comments plugins/no-comments-swift plugins/pr-why plugins/pr-media plugins/pr-format || true
 } >"$EVIDENCE/source.txt"
 note "source $SOURCE"
 
@@ -196,7 +196,7 @@ write_js_package no-comments
 if [ "$SOURCE" = readme ]; then
   record no-comments-add pnpm add -D "$GITHUB_SPEC"
 else
-  record no-comments-add pnpm add -D "git+file://${ROOT}#path:/implants/no-comments"
+  record no-comments-add pnpm add -D "git+file://${ROOT}#path:/plugins/no-comments"
 fi
 record no-comments-list pnpm list --depth 1
 record no-comments-forbidden pnpm exec eslint src/commented.js
@@ -216,7 +216,7 @@ write_js_package no-comments-eslint10
 if [ "$SOURCE" = readme ]; then
   record no-comments-eslint10-add pnpm add -D "$GITHUB_SPEC" eslint@10
 else
-  record no-comments-eslint10-add pnpm add -D "git+file://${ROOT}#path:/implants/no-comments" eslint@10
+  record no-comments-eslint10-add pnpm add -D "git+file://${ROOT}#path:/plugins/no-comments" eslint@10
 fi
 record no-comments-eslint10-list pnpm list --depth 1
 record no-comments-eslint10-forbidden pnpm exec eslint src/commented.js
@@ -238,7 +238,7 @@ fi
 
 pushd "$SAMPLE/swift-local" >/dev/null
 write_swift_sources
-rel=$(realpath --relative-to "$SAMPLE/swift-local" "$ROOT/implants/no-comments-swift/.swiftlint.yml")
+rel=$(realpath --relative-to "$SAMPLE/swift-local" "$ROOT/plugins/no-comments-swift/.swiftlint.yml")
 printf 'parent_config: %s\n' "$rel" >.swiftlint.yml
 cp .swiftlint.yml "$EVIDENCE/swift-local.swiftlint.yml"
 cp Forbidden.swift "$EVIDENCE/swift-local-Forbidden.swift"
@@ -310,7 +310,7 @@ if [ "$SOURCE" = readme ]; then
 else
   record pr-why-skills npx --yes skills add "$ROOT" --skill pr-why -a cursor -y
 fi
-cp "$ROOT/implants/pr-why/pr-why.md" AGENTS.md
+cp "$ROOT/plugins/pr-why/pr-why.md" AGENTS.md
 cp AGENTS.md "$EVIDENCE/pr-why-AGENTS.md"
 record pr-why-graph git log --oneline --graph --all
 record pr-why-use-add git checkout add-only
@@ -328,7 +328,7 @@ if [ -x "$SAMPLE/pr-why/.agents/skills/pr-why/related-prs.sh" ]; then
 else
   mark_fail "pr-why script installed"
 fi
-if cmp -s "$ROOT/implants/pr-why/pr-why.md" "$SAMPLE/pr-why/AGENTS.md"; then
+if cmp -s "$ROOT/plugins/pr-why/pr-why.md" "$SAMPLE/pr-why/AGENTS.md"; then
   mark_pass "pr-why AGENTS.md"
 else
   mark_fail "pr-why AGENTS.md"
@@ -355,7 +355,7 @@ if [ "$SOURCE" = readme ]; then
 else
   record pr-media-skills npx --yes skills add "$ROOT" --skill create-pr-media-skill --skill maintain-pr-media-skill -a cursor -y
 fi
-record pr-media-check "$ROOT/implants/pr-media/check.sh" .agents/skills/create-pr-media-skill
+record pr-media-check "$ROOT/plugins/pr-media/check.sh" .agents/skills/create-pr-media-skill
 popd >/dev/null
 
 require_exit pr-media-skills 0
@@ -372,13 +372,13 @@ if [ "$SOURCE" = readme ]; then
 else
   record pr-format-skills npx --yes skills add "$ROOT" --skill pr-format -a cursor -y
 fi
-record pr-format-check "$ROOT/implants/pr-format/check.sh" .agents/skills/pr-format
+record pr-format-check "$ROOT/plugins/pr-format/check.sh" .agents/skills/pr-format
 popd >/dev/null
 
 require_exit pr-format-skills 0
 require_exit pr-format-check 0
 
-implant_result() {
+plugin_result() {
   local id=$1
   local pattern=$2
   if grep -E -q "$pattern" "$EVIDENCE/summary.txt"; then
@@ -389,11 +389,11 @@ implant_result() {
 }
 
 {
-  implant_result no-comments '^FAIL no-comments'
-  implant_result no-comments-swift '^FAIL swift-'
-  implant_result pr-why '^FAIL pr-why'
-  implant_result pr-media '^FAIL pr-media'
-  implant_result pr-format '^FAIL pr-format'
+  plugin_result no-comments '^FAIL no-comments'
+  plugin_result no-comments-swift '^FAIL swift-'
+  plugin_result pr-why '^FAIL pr-why'
+  plugin_result pr-media '^FAIL pr-media'
+  plugin_result pr-format '^FAIL pr-format'
 } | tee -a "$EVIDENCE/summary.txt"
 
 if [ "$fail" -eq 0 ]; then
