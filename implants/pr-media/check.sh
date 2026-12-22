@@ -2,7 +2,7 @@
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-skill=$(cd "${1:-$here/skills/pr-media}" && pwd)
+skill=$(cd "${1:-$here/skills/create-pr-media-skill}" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 

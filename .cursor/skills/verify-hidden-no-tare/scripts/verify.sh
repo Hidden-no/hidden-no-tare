@@ -333,15 +333,20 @@ fi
 
 pushd "$SAMPLE/pr-media" >/dev/null
 if [ "$SOURCE" = readme ]; then
-  record pr-media-skills npx --yes skills add "$SKILL_SOURCE" --skill pr-media -a cursor -y
+  record pr-media-skills npx --yes skills add "$SKILL_SOURCE" --skill create-pr-media-skill --skill maintain-pr-media-skill -a cursor -y
 else
-  record pr-media-skills npx --yes skills add "$ROOT" --skill pr-media -a cursor -y
+  record pr-media-skills npx --yes skills add "$ROOT" --skill create-pr-media-skill --skill maintain-pr-media-skill -a cursor -y
 fi
-record pr-media-check "$ROOT/implants/pr-media/check.sh" .agents/skills/pr-media
+record pr-media-check "$ROOT/implants/pr-media/check.sh" .agents/skills/create-pr-media-skill
 popd >/dev/null
 
 require_exit pr-media-skills 0
 require_exit pr-media-check 0
+if [ -f "$SAMPLE/pr-media/.agents/skills/maintain-pr-media-skill/SKILL.md" ]; then
+  mark_pass "pr-media maintain installed"
+else
+  mark_fail "pr-media maintain installed"
+fi
 
 implant_result() {
   local id=$1

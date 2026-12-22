@@ -39,4 +39,4 @@
 - [no-comments](./no-comments.md) は、ESLint の導入と、コメントの拒否、コメントの無いコードの通過である。
 - [no-comments-swift](./no-comments-swift.md) は、SwiftLint の `parent_config` と、同じ拒否と通過である。
 - [pr-why](./pr-why.md) は、スキルの導入と、`related-prs.sh` が足し算では何も出さず、消した行の PR は出すことである。
-- [pr-media](./pr-media.md) は、スキルの導入と、画像を載せてリンクを出すことである。
+- [pr-media](./pr-media.md) は、2つのスキルの導入と、画像を載せて本文に貼る行を出すことである。

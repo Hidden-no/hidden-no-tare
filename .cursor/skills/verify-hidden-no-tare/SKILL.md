@@ -39,7 +39,7 @@ description: hidden-no-tare の implant（no-comments、no-comments-swift、pr-w
 - no-comments: `pnpm add -D "git+file://$ROOT#path:/implants/no-comments"`
 - no-comments-swift: `parent_config` を、サンプルから `implants/no-comments-swift/.swiftlint.yml` への相対パスにする。リモート URL は走らせない
 - pr-why: `npx --yes skills add "$ROOT" --skill pr-why -a cursor -y`
-- pr-media: `npx --yes skills add "$ROOT" --skill pr-media -a cursor -y`
+- pr-media: `npx --yes skills add "$ROOT" --skill create-pr-media-skill --skill maintain-pr-media-skill -a cursor -y`
 
 pnpm の git 依存は、コミットされたツリーを入れる。未コミットの編集は入らない。差分があるのに未コミットなら、先にその implant をコミットしてから検証する。
 

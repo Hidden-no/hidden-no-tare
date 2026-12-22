@@ -58,12 +58,12 @@ need_file implants/pr-why/pr-why.md
 need_file implants/pr-why/skills/pr-why/SKILL.md
 need_file implants/pr-why/skills/pr-why/related-prs.sh
 need_file implants/pr-media/README.md
-need_file implants/pr-media/pr-media.md
 need_file implants/pr-media/check.sh
-need_file implants/pr-media/skills/pr-media/SKILL.md
-need_file implants/pr-media/skills/pr-media/publish.sh
-need_file implants/pr-media/skills/pr-media/references/create-recorder.md
-need_file implants/pr-media/skills/pr-media/references/cursor.js
+need_file implants/pr-media/skills/create-pr-media-skill/SKILL.md
+need_file implants/pr-media/skills/create-pr-media-skill/publish.sh
+need_file implants/pr-media/skills/create-pr-media-skill/paste.md
+need_file implants/pr-media/skills/create-pr-media-skill/cursor.js
+need_file implants/pr-media/skills/maintain-pr-media-skill/SKILL.md
 
 printf 'root %s\n' "$ROOT"
 exit "$fail"
