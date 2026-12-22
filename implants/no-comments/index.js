@@ -9,4 +9,19 @@ const plugin = {
   },
 };
 
+plugin.configs = {
+  recommended: {
+    name: "no-comments/recommended",
+    plugins: {
+      "no-comments": plugin,
+    },
+    linterOptions: {
+      noInlineConfig: true,
+    },
+    rules: {
+      "no-comments/no-comments": "error",
+    },
+  },
+};
+
 export default plugin;

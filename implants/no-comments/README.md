@@ -1,10 +1,10 @@
 # コメントを禁止する
 
-ソースコードのコメントを、ESLint（flat config、v9 か v10）で落とす。パッケージ名は `eslint-plugin-no-comments`。`implants` は、プロジェクトへ Git 依存で入れて使う部品である。
+JavaScript・TypeScript・CSS・HTML のコメントを、ESLint（flat config、v9 か v10）で落とす。パッケージ名は `eslint-plugin-no-comments`。`implants` は、プロジェクトへ Git 依存で入れて使う部品である。
 
 ## 止めるもの
 
-`//` と `/* */`。JSDoc も `TODO` も同じである。
+`//` と `/* */`。JSDoc も `TODO` も同じである。[CSS と HTML](#css-と-html) では `/* */` と `<!-- -->`。
 
 エラー文は、禁止で終わらせない。直し方を返す。
 
@@ -35,29 +35,43 @@ pnpm add -D "github:RyoyaFukasawa/hidden-no-tare#path:/implants/no-comments"
 ```js
 import noComments from "eslint-plugin-no-comments";
 
+export default [noComments.configs.recommended];
+```
+
+`recommended` は、ルールに加えて `noInlineConfig: true` を付ける。これが無いと、ファイルに `/* eslint-disable */` と書くだけで、このルールごと止まる。付けると、ほかのルールの `eslint-disable` も効かなくなる。ルールを外したいファイルがあれば、`eslint.config.js` の `files` で外す。
+
+既にあるコメントは `eslint --fix` で消える。ツールへの指示に見えるもの（`webpackChunkName:`、`prettier-ignore`、`/*! */`、`<!--[if mso]>` など）と、消すと意味が変わりうるものは消さずに、エラーだけを出す。消したあとは差分を確かめる。
+
+このディレクトリでの確認は `npm test`。
+
+### CSS と HTML
+
+ESLint の言語プラグイン [`@eslint/css`](https://github.com/eslint/css) と [`@html-eslint/eslint-plugin`](https://html-eslint.org/) を、使う分だけ入れて足す。
+
+```js
+import css from "@eslint/css";
+import html from "@html-eslint/eslint-plugin";
+import noComments from "eslint-plugin-no-comments";
+
 export default [
-  {
-    plugins: {
-      "no-comments": noComments,
-    },
-    rules: {
-      "no-comments/no-comments": "error",
-    },
-  },
+  noComments.configs.recommended,
+  { files: ["**/*.css"], plugins: { css }, language: "css/css" },
+  { files: ["**/*.html"], plugins: { html }, language: "html/html" },
 ];
 ```
 
-このディレクトリでの確認は `npm test`。
+JavaScript だけのルール（`@eslint/js` の `recommended` など）を同じ設定に並べるときは、`files` で JavaScript に絞る。HTML の中の `<style>` と `<script>` のコメントは見ない。
 
 ## 許可リスト
 
 通すのは、ツールへの指示だけである。
 
-- `eslint-disable`、`eslint-disable-next-line`、`eslint-disable-line`
 - `@ts-` で始まるもの（`@ts-expect-error`、`@ts-ignore` など）
 - `#__PURE__`
 
 ファイル先頭の shebang（`#!`）は許可リストには入れない。ESLint はこれをコメント配列に入れ、種類を `Shebang` にする。ルールはその種類をエラーにしない。
+
+`eslint-disable` は通さない。`noInlineConfig` で効かなくなり、残るのは説明だけだからである。
 
 足すときは `allow` に、正規表現の配列を渡す。既定の許可は残る。照合先はコメント本文で、`//` と `/* */` を除き、前後の空白を除いたものである。
 

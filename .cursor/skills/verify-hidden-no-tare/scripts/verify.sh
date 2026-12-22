@@ -119,22 +119,19 @@ EOF
   cat >eslint.config.mjs <<'EOF'
 import noComments from "eslint-plugin-no-comments";
 
-export default [
-  {
-    plugins: {
-      "no-comments": noComments,
-    },
-    rules: {
-      "no-comments/no-comments": "error",
-    },
-  },
-];
+export default [noComments.configs.recommended];
 EOF
   mkdir -p src
   cat >src/commented.js <<'EOF'
 // 残った
 const value = 1;
 /* 残った */
+EOF
+  cp src/commented.js src/fixed.js
+  cat >src/disabled.js <<'EOF'
+/* eslint-disable */
+// 残った
+const value = 1;
 EOF
   cat >src/clean.js <<'EOF'
 const value = 1;
@@ -143,7 +140,18 @@ const block = "/* も */";
 EOF
   cp eslint.config.mjs "$EVIDENCE/$name-eslint.config.mjs"
   cp src/commented.js "$EVIDENCE/$name-commented.js"
+  cp src/disabled.js "$EVIDENCE/$name-disabled.js"
   cp src/clean.js "$EVIDENCE/$name-clean.js"
+}
+
+require_fixed() {
+  local name=$1
+  require_clean "$name"
+  if [ "$(cat "$EVIDENCE/$name.js")" = 'const value = 1;' ]; then
+    mark_pass "$name content"
+  else
+    mark_fail "$name content"
+  fi
 }
 
 write_swift_sources() {
@@ -192,11 +200,16 @@ else
 fi
 record no-comments-list pnpm list --depth 1
 record no-comments-forbidden pnpm exec eslint src/commented.js
+record no-comments-disabled pnpm exec eslint src/disabled.js
 record no-comments-clean pnpm exec eslint src/clean.js
+record no-comments-fixed pnpm exec eslint --fix src/fixed.js
+cp src/fixed.js "$EVIDENCE/no-comments-fixed.js"
 popd >/dev/null
 require_exit no-comments-add 0
 require_forbidden no-comments-forbidden
+require_forbidden no-comments-disabled
 require_clean no-comments-clean
+require_fixed no-comments-fixed
 
 pushd "$SAMPLE/no-comments-eslint10" >/dev/null
 write_js_package no-comments-eslint10
@@ -207,11 +220,16 @@ else
 fi
 record no-comments-eslint10-list pnpm list --depth 1
 record no-comments-eslint10-forbidden pnpm exec eslint src/commented.js
+record no-comments-eslint10-disabled pnpm exec eslint src/disabled.js
 record no-comments-eslint10-clean pnpm exec eslint src/clean.js
+record no-comments-eslint10-fixed pnpm exec eslint --fix src/fixed.js
+cp src/fixed.js "$EVIDENCE/no-comments-eslint10-fixed.js"
 popd >/dev/null
 require_exit no-comments-eslint10-add 0
 require_forbidden no-comments-eslint10-forbidden
+require_forbidden no-comments-eslint10-disabled
 require_clean no-comments-eslint10-clean
+require_fixed no-comments-eslint10-fixed
 if cat "$EVIDENCE/no-comments-eslint10-add.stdout" "$EVIDENCE/no-comments-eslint10-add.stderr" | grep -F -q 'unmet peer eslint@^9.0.0'; then
   note "NOTE no-comments eslint10 unmet peer recorded"
 else
