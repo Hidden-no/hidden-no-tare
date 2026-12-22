@@ -275,6 +275,10 @@ record pr-why-use-add git checkout add-only
 record pr-why-add-only .agents/skills/pr-why/related-prs.sh origin/main
 record pr-why-use-rewrite git checkout rewrite
 record pr-why-rewrite .agents/skills/pr-why/related-prs.sh origin/main
+mkdir -p sub
+pushd sub >/dev/null
+record pr-why-subdir ../.agents/skills/pr-why/related-prs.sh origin/main
+popd >/dev/null
 record pr-why-checkout-main-3 git checkout main
 printf 'one\ntwo\nthree\nkeep this decision\n' >decision.txt
 record pr-why-stage-ahead git add decision.txt
@@ -288,6 +292,7 @@ require_exit pr-why-skills 0
 require_exit pr-why-add-only 0
 require_exit pr-why-rewrite 0
 require_exit pr-why-base-ahead 0
+require_exit pr-why-subdir 0
 require_exit pr-why-old-commit 0
 if [ -x "$SAMPLE/pr-why/.agents/skills/pr-why/related-prs.sh" ]; then
   mark_pass "pr-why script installed"
@@ -308,6 +313,11 @@ if grep -F -q 'Merge pull request #7 from example/old-decision' "$EVIDENCE/pr-wh
   mark_pass "pr-why rewrite prints #7"
 else
   mark_fail "pr-why rewrite prints #7"
+fi
+if cmp -s "$EVIDENCE/pr-why-rewrite.stdout" "$EVIDENCE/pr-why-subdir.stdout"; then
+  mark_pass "pr-why subdir prints the same PR"
+else
+  mark_fail "pr-why subdir prints the same PR"
 fi
 if cmp -s "$EVIDENCE/pr-why-rewrite.stdout" "$EVIDENCE/pr-why-base-ahead.stdout"; then
   mark_pass "pr-why base ahead prints the same PR"
