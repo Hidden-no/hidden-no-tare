@@ -1,0 +1,40 @@
+# PR に画面を載せる
+
+画面を変えた PR に、変更後の画像と、カーソル付きの操作の GIF を載せさせる。手順とスクリプトは `pr-media` スキルに置き、プロジェクトには `AGENTS.md` の1行だけを置く。
+
+## 導入
+
+スキルとして入れる。
+
+```sh
+npx skills add <user>/hidden-no-tare --skill pr-media
+```
+
+`<user>` は、[ESLint 版の導入](../no-comments/README.md#導入) にある `github:` のユーザーと同じである。全プロジェクトで使うなら `-g` を付ける。原本を直したあとは、`npx skills update` で届く。
+
+[`pr-media.md`](pr-media.md) の1行を、利用側の `AGENTS.md` に貼る。リポジトリは github.com にあり、`origin` がそれを指していること。録画には、`page.screencast` のある Playwright（1.63 で確認）と `ffmpeg` が要る。画像を載せるだけなら要らない。
+
+スキルの本体は [`skills/pr-media/SKILL.md`](skills/pr-media/SKILL.md)。同じフォルダに2つのスクリプトがある。
+
+- [`publish.sh`](skills/pr-media/publish.sh) は、画像を足すコミットと消すコミットを PR のブランチに push し、画像を並べたページへのリンクを出す。
+- [`record.cjs`](skills/pr-media/record.cjs) は、Playwright の操作を、カーソルとクリックの印を付けて GIF にする。
+
+画面の起動とデータの用意は、プロジェクトごとに違うので入れていない。
+
+## なぜか
+
+画面の変更は、差分を読んでも分からない。リンク1つで見られれば、手元で動かさなくてよい。
+
+本文に直接貼らずにページへリンクするのは、クラウドの Claude が書いた PR の本文では、画像の記法が無効にされるためである。
+
+画像を置いたコミットの SHA にリンクするので、次のコミットで消しても、マージしてブランチを消しても開ける。squash でマージすれば、main の履歴に画像は残らない。merge commit や rebase でマージすると残る。
+
+GIF を静止画の連続で作ると、どこを押したかが分からない。だからカーソルを描いて録画する。mp4 は、リポジトリの md の中で再生できない。
+
+## 確認
+
+このディレクトリで `./check.sh`。`git`、`node`、`ffmpeg`、`ffprobe` を PATH から、`playwright` を `NODE_PATH` から読む。使い捨てのリポジトリに載せ、サンプルの画面を録画する。引数にスキルのフォルダを渡すと、入れたあとのスキルを見る。
+
+```sh
+NODE_PATH=<playwright のある node_modules> ./check.sh
+```

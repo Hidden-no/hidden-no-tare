@@ -26,3 +26,4 @@
 - [コメントを禁止する](implants/no-comments/README.md)
 - [コメントを禁止する（Swift）](implants/no-comments-swift/README.md)
 - [PR の Why](implants/pr-why/README.md)
+- [PR に画面を載せる](implants/pr-media/README.md)

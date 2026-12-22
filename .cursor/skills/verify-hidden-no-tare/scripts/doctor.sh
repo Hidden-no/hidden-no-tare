@@ -33,6 +33,8 @@ need_bin npx
 need_bin swift
 need_bin swiftlint
 need_bin realpath
+need_bin ffmpeg
+need_bin ffprobe
 
 if command -v node >/dev/null 2>&1; then
   printf 'node %s\n' "$(node -v)"
@@ -57,6 +59,12 @@ need_file implants/pr-why/README.md
 need_file implants/pr-why/pr-why.md
 need_file implants/pr-why/skills/pr-why/SKILL.md
 need_file implants/pr-why/skills/pr-why/related-prs.sh
+need_file implants/pr-media/README.md
+need_file implants/pr-media/pr-media.md
+need_file implants/pr-media/check.sh
+need_file implants/pr-media/skills/pr-media/SKILL.md
+need_file implants/pr-media/skills/pr-media/publish.sh
+need_file implants/pr-media/skills/pr-media/record.cjs
 
 printf 'root %s\n' "$ROOT"
 exit "$fail"
