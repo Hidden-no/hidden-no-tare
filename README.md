@@ -7,6 +7,7 @@
 ### 開発
 
 - [人が見る前提を捨てる](principles/drop-the-review-assumption.md)
+- [PR レビューの判断基準](principles/pr-review.md)
 - [ハーネス原則](principles/harness.md)
   - [ADR を docs で管理しない](principles/harness/no-adr.md)
   - [bot に任せる。あなたはアーキテクト。](principles/you-are-the-architect.md)
